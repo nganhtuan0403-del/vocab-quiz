@@ -46,7 +46,7 @@
 
         .container {
             width: 100%;
-            max-width: 800px;
+            max-width: 820px;
             background: rgba(255, 255, 255, 0.97);
             backdrop-filter: blur(12px);
             padding: 36px 28px;
@@ -70,7 +70,7 @@
             letter-spacing: 0.5px;
         }
 
-        /* Unit Selector */
+        /* Unit Selector Screen */
         .unit-screen {
             text-align: center;
             padding: 10px 0;
@@ -99,7 +99,7 @@
         .unit-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: 14px;
             margin: 20px 0;
         }
 
@@ -112,8 +112,8 @@
         .unit-card {
             background: #ffffff;
             border: 2px solid var(--border-soft);
-            border-radius: 20px;
-            padding: 24px 16px;
+            border-radius: 18px;
+            padding: 20px 14px;
             cursor: pointer;
             transition: all 0.25s ease;
             box-shadow: 0 4px 12px rgba(0,0,0,0.04);
@@ -122,28 +122,28 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 90px;
+            min-height: 80px;
         }
 
         .unit-card.unit-card-hero {
             grid-column: 1 / -1;
             background: var(--grad-hero);
             border: none;
-            padding: 28px 20px;
-            min-height: 100px;
+            padding: 24px 20px;
+            min-height: 90px;
             box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3);
         }
 
         .unit-card.unit-card-hero h3 {
             color: #ffffff;
-            font-size: 1.4rem;
+            font-size: 1.35rem;
             letter-spacing: 1px;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
         }
 
         .unit-card.unit-card-hero:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 28px rgba(255, 71, 87, 0.45);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(255, 71, 87, 0.45);
         }
 
         .unit-card-sub::before {
@@ -152,7 +152,7 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 6px;
+            height: 5px;
             background: var(--grad-red);
         }
 
@@ -161,21 +161,21 @@
         }
 
         .unit-card-sub:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 20px rgba(255, 71, 87, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 18px rgba(255, 71, 87, 0.15);
             border-color: #ffa502;
         }
 
         .unit-card h3 {
-            font-size: 1.15rem;
+            font-size: 1rem;
             color: var(--text-dark);
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.2px;
             margin: 0;
         }
 
-        /* Step Progress */
+        /* Navigation Steps */
         .step-nav {
             display: none;
             justify-content: space-between;
@@ -608,9 +608,21 @@
             <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 2: CITY LIFE')">
                 <h3>UNIT 2: CITY LIFE</h3>
             </div>
+            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 3: HEALTHY LIVING FOR TEENS')">
+                <h3>UNIT 3: HEALTHY LIVING FOR TEENS</h3>
+            </div>
+            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 4: REMEMBERING THE PAST')">
+                <h3>UNIT 4: REMEMBERING THE PAST</h3>
+            </div>
+            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 5: OUR EXPERIENCES')">
+                <h3>UNIT 5: OUR EXPERIENCES</h3>
+            </div>
+            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 6: VIETNAMESE LIFESTYLE: THEN AND NOW')">
+                <h3>UNIT 6: VIETNAMESE LIFESTYLE</h3>
+            </div>
         </div>
 
-        <!-- BẢNG ĐIỂM NGAY TRANG ĐẦU TIÊN -->
+        <!-- BẢNG ĐIỂM TRANG ĐẦU TIÊN -->
         <div class="history-section">
             <div class="history-title">
                 <span>🏆 Live Class Leaderboard</span>
@@ -751,6 +763,7 @@
 </div>
 
 <script>
+    // Firebase Config
     const firebaseConfig = {
         apiKey: "AIzaSyDMCcJ0_wC40ldpHMtCOnHOYeob47V0ngg",
         authDomain: "vocab-quiz-59f19.firebaseapp.com",
@@ -771,112 +784,434 @@
         console.error("Firebase init error:", e);
     }
 
-    const fullVocabPool = [
-        { word: "artisan", meaning: "thợ làm nghề thủ công", alt: ["artisan"] },
-        { word: "attraction", meaning: "điểm thu hút", alt: ["attraction"] },
-        { word: "check-up", meaning: "kiểm tra, kiểm soát", alt: ["check-up", "check up", "checkup"] },
-        { word: "community", meaning: "cộng đồng", alt: ["community"] },
-        { word: "community helper", meaning: "người phục vụ cộng đồng", alt: ["community helper"] },
-        { word: "conical hat", meaning: "nón lá", alt: ["conical hat"] },
-        { word: "craft village", meaning: "làng nghề thủ công", alt: ["craft village"] },
-        { word: "crime", meaning: "tội phạm", alt: ["crime"] },
-        { word: "delivery person", meaning: "nhân viên giao hàng", alt: ["delivery person"] },
-        { word: "electrician", meaning: "thợ điện", alt: ["electrician"] },
-        { word: "equipment", meaning: "thiết bị", alt: ["equipment"] },
-        { word: "facilities", meaning: "cơ sở vật chất", alt: ["facilities"] },
-        { word: "firefighter", meaning: "lính cứu hoả", alt: ["firefighter"] },
-        { word: "fragrance", meaning: "hương thơm", alt: ["fragrance"] },
-        { word: "function", meaning: "chức năng", alt: ["function"] },
-        { word: "garbage collector", meaning: "nhân viên dọn vệ sinh", alt: ["garbage collector"] },
-        { word: "generation", meaning: "thế hệ", alt: ["generation"] },
-        { word: "handcraft", meaning: "thủ công", alt: ["handcraft"] },
-        { word: "handicraft", meaning: "sản phẩm thủ công", alt: ["handicraft"] },
-        { word: "house-warming party", meaning: "tiệc khai trương nhà mới", alt: ["house-warming party", "house warming party"] },
-        { word: "lanterns", meaning: "đèn lồng", alt: ["lanterns", "lantern"] },
-        { word: "local park", meaning: "công viên địa phương", alt: ["local park"] },
-        { word: "neighbourhood", meaning: "hàng xóm, láng giềng", alt: ["neighbourhood", "neighborhood"] },
-        { word: "obey", meaning: "tuân thủ", alt: ["obey"] },
-        { word: "original", meaning: "nguyên bản", alt: ["original"] },
-        { word: "particular area", meaning: "khu vực cụ thể", alt: ["particular area"] },
-        { word: "pedestrian", meaning: "người đi bộ", alt: ["pedestrian"] },
-        { word: "pleasant", meaning: "dễ chịu", alt: ["pleasant"] },
-        { word: "police officer", meaning: "công an", alt: ["police officer"] },
-        { word: "pottery", meaning: "đồ gốm", alt: ["pottery"] },
-        { word: "preserve", meaning: "bảo tồn", alt: ["preserve"] },
-        { word: "prevent", meaning: "ngăn chặn", alt: ["prevent"] },
-        { word: "process", meaning: "quy trình", alt: ["process"] },
-        { word: "relationship", meaning: "mối quan hệ", alt: ["relationship"] },
-        { word: "seagull", meaning: "chim hải âu", alt: ["seagull"] },
-        { word: "shorten", meaning: "rút ngắn", alt: ["shorten"] },
-        { word: "solve", meaning: "giải quyết", alt: ["solve"] },
-        { word: "souvenir", meaning: "đồ lưu niệm", alt: ["souvenir"] },
-        { word: "speciality", meaning: "đặc sản", alt: ["speciality", "specialty"] },
-        { word: "stuff", meaning: "đồ đạc", alt: ["stuff"] },
-        { word: "suburb", meaning: "vùng ngoại ô", alt: ["suburb"] },
-        { word: "technique", meaning: "kỹ thuật", alt: ["technique"] },
-        { word: "tourist attraction", meaning: "điểm du lịch", alt: ["tourist attraction"] },
-        { word: "traditional", meaning: "truyền thống", alt: ["traditional"] },
-        { word: "useful", meaning: "hữu ích", alt: ["useful"] },
-        { word: "well-known", meaning: "nổi tiếng", alt: ["well-known", "well known"] },
-        { word: "wire", meaning: "dây điện", alt: ["wire"] },
-        { word: "worldwide", meaning: "trên toàn thế giới", alt: ["worldwide"] },
-        { word: "wrap", meaning: "bọc, gói, quấn", alt: ["wrap"] }
-    ];
-
-    const wordFamilies = [
-        {
-            root: "Community",
-            nouns: [{ val: "community" }, { val: "communist" }],
-            verbs: [{ val: "communize" }],
-            adjs: [],
-            advs: []
+    // =========================================================================
+    // DATABASE TOÀN BỘ 6 UNITS (KHÔNG CHỨA COLLOCATIONS)
+    // =========================================================================
+    const unitsDatabase = {
+        "UNIT 1: LOCAL COMMUNITY": {
+            vocab: [
+                { word: "artisan", meaning: "thợ làm nghề thủ công" },
+                { word: "attraction", meaning: "điểm thu hút" },
+                { word: "check-up", meaning: "kiểm tra, kiểm soát", alt: ["check-up", "check up", "checkup"] },
+                { word: "community", meaning: "cộng đồng" },
+                { word: "community helper", meaning: "người phục vụ cộng đồng" },
+                { word: "conical hat", meaning: "nón lá" },
+                { word: "craft village", meaning: "làng nghề thủ công" },
+                { word: "crime", meaning: "tội phạm" },
+                { word: "delivery person", meaning: "nhân viên giao hàng" },
+                { word: "electrician", meaning: "thợ điện" },
+                { word: "equipment", meaning: "thiết bị" },
+                { word: "facilities", meaning: "cơ sở vật chất" },
+                { word: "firefighter", meaning: "lính cứu hoả" },
+                { word: "fragrance", meaning: "hương thơm" },
+                { word: "function", meaning: "chức năng" },
+                { word: "garbage collector", meaning: "nhân viên dọn vệ sinh" },
+                { word: "generation", meaning: "thế hệ" },
+                { word: "handcraft", meaning: "thủ công" },
+                { word: "handicraft", meaning: "sản phẩm thủ công" },
+                { word: "house-warming party", meaning: "tiệc khai trương nhà mới" },
+                { word: "lanterns", meaning: "đèn lồng", alt: ["lanterns", "lantern"] },
+                { word: "local park", meaning: "công viên địa phương" },
+                { word: "neighbourhood", meaning: "hàng xóm, láng giềng", alt: ["neighbourhood", "neighborhood"] },
+                { word: "obey", meaning: "tuân thủ" },
+                { word: "original", meaning: "nguyên bản" },
+                { word: "particular area", meaning: "khu vực cụ thể" },
+                { word: "pedestrian", meaning: "người đi bộ" },
+                { word: "pleasant", meaning: "dễ chịu" },
+                { word: "police officer", meaning: "công an" },
+                { word: "pottery", meaning: "đồ gốm" },
+                { word: "preserve", meaning: "bảo tồn" },
+                { word: "prevent", meaning: "ngăn chặn" },
+                { word: "process", meaning: "quy trình" },
+                { word: "relationship", meaning: "mối quan hệ" },
+                { word: "seagull", meaning: "chim hải âu" },
+                { word: "shorten", meaning: "rút ngắn" },
+                { word: "solve", meaning: "giải quyết" },
+                { word: "souvenir", meaning: "đồ lưu niệm" },
+                { word: "speciality", meaning: "đặc sản", alt: ["speciality", "specialty"] },
+                { word: "stuff", meaning: "đồ đạc" },
+                { word: "suburb", meaning: "vùng ngoại ô" },
+                { word: "technique", meaning: "kỹ thuật" },
+                { word: "tourist attraction", meaning: "điểm du lịch" },
+                { word: "traditional", meaning: "truyền thống" },
+                { word: "useful", meaning: "hữu ích" },
+                { word: "well-known", meaning: "nổi tiếng" },
+                { word: "wire", meaning: "dây điện" },
+                { word: "worldwide", meaning: "trên toàn thế giới" },
+                { word: "wrap", meaning: "bọc, gói, quấn" }
+            ],
+            families: [
+                { root: "Community", nouns: [{val:"community"}, {val:"communist"}], verbs: [{val:"communize"}], adjs: [], advs: [] },
+                { root: "Environment", nouns: [{val:"environment"}, {val:"environmentalist"}], verbs: [], adjs: [{val:"environmental"}], advs: [] },
+                { root: "Equip", nouns: [{val:"equipment"}], verbs: [{val:"equip"}], adjs: [{val:"equipped"}], advs: [] },
+                { root: "Electric", nouns: [{val:"electrician"}, {val:"electricity"}, {val:"electronics"}, {val:"electrification"}], verbs: [{val:"electrify"}], adjs: [{val:"electric"}, {val:"electrical"}, {val:"electronic"}], advs: [] },
+                { root: "Danger", nouns: [{val:"danger"}], verbs: [], adjs: [{val:"dangerous"}], advs: [{val:"dangerously"}] },
+                { root: "Tradition", nouns: [{val:"tradition"}], verbs: [{val:"traditionalize"}], adjs: [{val:"traditional"}], advs: [{val:"traditionally"}] },
+                { root: "Art", nouns: [{val:"art"}, {val:"artist"}], verbs: [], adjs: [{val:"artistic"}], advs: [{val:"artistically"}] }
+            ]
         },
-        {
-            root: "Environment",
-            nouns: [{ val: "environment" }, { val: "environmentalist" }],
-            verbs: [],
-            adjs: [{ val: "environmental" }],
-            advs: []
+        "UNIT 2: CITY LIFE": {
+            vocab: [
+                { word: "affect", meaning: "ảnh hưởng" },
+                { word: "apartment", meaning: "căn hộ" },
+                { word: "arrange", meaning: "sắp xếp" },
+                { word: "arrival", meaning: "sự đến" },
+                { word: "attractive", meaning: "hấp dẫn" },
+                { word: "authority", meaning: "cơ quan quản lý" },
+                { word: "bustling", meaning: "hối hả, nhộn nhịp, náo nhiệt" },
+                { word: "centre", meaning: "trung tâm", alt: ["centre", "center"] },
+                { word: "coastal", meaning: "ven biển" },
+                { word: "concrete jungle", meaning: "rừng bê tông" },
+                { word: "congested", meaning: "tắc nghẽn (giao thông)" },
+                { word: "construction site", meaning: "công trường xây dựng" },
+                { word: "convenient", meaning: "thuận tiện" },
+                { word: "council", meaning: "hội đồng" },
+                { word: "crime rate", meaning: "tỷ lệ phạm tội" },
+                { word: "crowded", meaning: "đông đúc" },
+                { word: "downtown", meaning: "khu trung tâm thành phố" },
+                { word: "drawback", meaning: "hạn chế" },
+                { word: "dusty", meaning: "bụi bặm" },
+                { word: "entertainment", meaning: "giải trí" },
+                { word: "exhaust", meaning: "khí thải" },
+                { word: "facility", meaning: "cơ sở vật chất" },
+                { word: "flu", meaning: "bệnh cúm" },
+                { word: "frequently", meaning: "thường xuyên" },
+                { word: "gardening", meaning: "làm vườn" },
+                { word: "get around", meaning: "đi xung quanh (khu vực)" },
+                { word: "hygiene", meaning: "vệ sinh, vấn đề vệ sinh" },
+                { word: "immigrants", meaning: "người nhập cư", alt: ["immigrants", "immigrant"] },
+                { word: "itchy", meaning: "ngứa, gây ngứa" },
+                { word: "leftover", meaning: "thức ăn thừa" },
+                { word: "liveable", meaning: "(địa điểm) đáng sống", alt: ["liveable", "livable"] },
+                { word: "metro", meaning: "hệ thống tàu điện ngầm" },
+                { word: "narrow", meaning: "hẹp" },
+                { word: "occur", meaning: "xảy ra" },
+                { word: "pricey", meaning: "đắt đỏ" },
+                { word: "process", meaning: "xử lí" },
+                { word: "public amenities", meaning: "những tiện ích công cộng" },
+                { word: "railway", meaning: "đường sắt" },
+                { word: "rarely", meaning: "hiếm khi" },
+                { word: "reliable", meaning: "đáng tin cậy" },
+                { word: "runny nose", meaning: "chảy nước mũi" },
+                { word: "rush hour", meaning: "giờ cao điểm" },
+                { word: "sky train", meaning: "tàu điện trên không" },
+                { word: "smart card", meaning: "thẻ thông minh" },
+                { word: "sore throat", meaning: "đau họng" },
+                { word: "spicy food", meaning: "đồ ăn cay" },
+                { word: "stuck", meaning: "kẹt lại" },
+                { word: "suburb", meaning: "ngoại ô" },
+                { word: "traffic jam", meaning: "tắc đường" },
+                { word: "train system", meaning: "hệ thống tàu hỏa" },
+                { word: "tram", meaning: "xe điện" },
+                { word: "underground", meaning: "(hệ thống) tàu điện ngầm" },
+                { word: "unreliable", meaning: "không đáng tin cậy" }
+            ],
+            families: [
+                { root: "Attract", nouns: [{val:"attraction"}], verbs: [{val:"attract"}], adjs: [{val:"attractive"}], advs: [{val:"attractively"}] },
+                { root: "Pollute", nouns: [{val:"pollution"}, {val:"pollutant"}], verbs: [{val:"pollute"}], adjs: [{val:"polluted"}], advs: [] },
+                { root: "Comfort", nouns: [{val:"comfort"}], verbs: [{val:"comfort"}], adjs: [{val:"comfortable"}, {val:"uncomfortable"}], advs: [{val:"comfortably"}] },
+                { root: "Easy", nouns: [{val:"easiness"}, {val:"ease"}], verbs: [{val:"ease"}], adjs: [{val:"easy"}], advs: [{val:"easily"}] },
+                { root: "Convenient", nouns: [{val:"convenience"}], verbs: [], adjs: [{val:"convenient"}], advs: [{val:"conveniently"}] },
+                { root: "Act", nouns: [{val:"activity"}, {val:"action"}, {val:"actor"}, {val:"actress"}, {val:"activist"}], verbs: [{val:"act"}], adjs: [{val:"active"}], advs: [] },
+                { root: "Health", nouns: [{val:"health"}], verbs: [], adjs: [{val:"healthy"}, {val:"healthful"}], advs: [{val:"healthily"}] },
+                { root: "Office", nouns: [{val:"office"}, {val:"officer"}], verbs: [], adjs: [{val:"official"}], advs: [{val:"officially"}] },
+                { root: "Peace", nouns: [{val:"peace"}], verbs: [], adjs: [{val:"peaceful"}], advs: [{val:"peacefully"}] },
+                { root: "Safe", nouns: [{val:"safety"}], verbs: [], adjs: [{val:"safe"}], advs: [{val:"safely"}] }
+            ]
         },
-        {
-            root: "Equip",
-            nouns: [{ val: "equipment" }],
-            verbs: [{ val: "equip" }],
-            adjs: [{ val: "equipped" }],
-            advs: []
+        "UNIT 3: HEALTHY LIVING FOR TEENS": {
+            vocab: [
+                { word: "accomplish", meaning: "hoàn thành, đạt được" },
+                { word: "account", meaning: "tài khoản" },
+                { word: "additional", meaning: "thêm, thêm vào" },
+                { word: "anxiety", meaning: "nỗi lo, sự lo lắng" },
+                { word: "appointment", meaning: "cuộc hẹn" },
+                { word: "appropriately", meaning: "phù hợp, thích đáng" },
+                { word: "assignment", meaning: "nhiệm vụ, bài tập" },
+                { word: "burnt", meaning: "cháy" },
+                { word: "celebrity", meaning: "người nổi tiếng" },
+                { word: "communicate", meaning: "giao tiếp" },
+                { word: "conditional", meaning: "có điều kiện" },
+                { word: "connect", meaning: "kết nối" },
+                { word: "counsellor", meaning: "cố vấn, người tư vấn", alt: ["counsellor", "counselor"] },
+                { word: "deadline", meaning: "hạn cuối cùng" },
+                { word: "dealt", meaning: "xử lý" },
+                { word: "delay", meaning: "trì hoãn, chậm trễ" },
+                { word: "distraction", meaning: "điều làm sao lãng" },
+                { word: "divide", meaning: "chia" },
+                { word: "due date", meaning: "hạn chót" },
+                { word: "effectively", meaning: "hiệu quả" },
+                { word: "encouragement", meaning: "sự động viên" },
+                { word: "expected", meaning: "được dự kiến" },
+                { word: "fattening", meaning: "gây béo phì" },
+                { word: "fully alert", meaning: "hoàn toàn tỉnh táo" },
+                { word: "function", meaning: "chức năng" },
+                { word: "gain weight", meaning: "tăng cân" },
+                { word: "goal", meaning: "mục tiêu" },
+                { word: "healthy diet", meaning: "chế độ ăn uống lành mạnh" },
+                { word: "improve", meaning: "cải thiện" },
+                { word: "ingredient", meaning: "nguyên liệu" },
+                { word: "manage", meaning: "quản lý" },
+                { word: "mental", meaning: "(thuộc) tinh thần, trí óc" },
+                { word: "minimise", meaning: "giảm đến mức tối thiểu", alt: ["minimise", "minimize"] },
+                { word: "mood", meaning: "tâm trạng" },
+                { word: "necessity", meaning: "sự cần thiết" },
+                { word: "optimistic", meaning: "lạc quan" },
+                { word: "pardon", meaning: "xin lỗi" },
+                { word: "physical", meaning: "(thuộc) cơ thể, thân thể" },
+                { word: "pill", meaning: "viên thuốc" },
+                { word: "praise", meaning: "sự khen ngơi" },
+                { word: "priority", meaning: "sự ưu tiên" },
+                { word: "properly", meaning: "đúng cách" },
+                { word: "revise", meaning: "xem lại" },
+                { word: "schedule", meaning: "lịch trình" },
+                { word: "shoulder pains", meaning: "đau vai" },
+                { word: "situation", meaning: "tình hình" },
+                { word: "standard", meaning: "tiêu chuẩn" },
+                { word: "stressed out", meaning: "căng thẳng" },
+                { word: "submit", meaning: "nộp" },
+                { word: "suitable way", meaning: "cách phù hợp" },
+                { word: "typical", meaning: "điển hình" },
+                { word: "urgent", meaning: "khẩn cấp" },
+                { word: "well-balanced", meaning: "cân bằng, đúng mực" }
+            ],
+            families: [
+                { root: "Maintain", nouns: [{val:"maintainer"}, {val:"maintenance"}], verbs: [{val:"maintain"}], adjs: [{val:"maintainable"}], advs: [] },
+                { root: "Physics", nouns: [{val:"physics"}, {val:"physicist"}], verbs: [], adjs: [{val:"physical"}], advs: [{val:"physically"}] },
+                { root: "Different", nouns: [{val:"difference"}], verbs: [], adjs: [{val:"different"}], advs: [{val:"differently"}] },
+                { root: "Difficult", nouns: [{val:"difficulty"}], verbs: [], adjs: [{val:"difficult"}], advs: [{val:"difficultly"}] },
+                { root: "Describe", nouns: [{val:"describer"}, {val:"description"}], verbs: [{val:"describe"}], adjs: [{val:"descriptive"}], advs: [{val:"descriptively"}] },
+                { root: "Achieve", nouns: [{val:"achievement"}, {val:"achiever"}], verbs: [{val:"achieve"}], adjs: [{val:"achievable"}], advs: [] },
+                { root: "Assign", nouns: [{val:"assignment"}, {val:"assigner"}], verbs: [{val:"assign"}], adjs: [], advs: [] },
+                { root: "History", nouns: [{val:"history"}, {val:"historian"}], verbs: [], adjs: [{val:"historic"}, {val:"historical"}], advs: [{val:"historically"}] },
+                { root: "Effective", nouns: [{val:"effect"}, {val:"effectiveness"}], verbs: [{val:"effect"}], adjs: [{val:"effective"}], advs: [{val:"effectively"}] },
+                { root: "Manage", nouns: [{val:"management"}, {val:"manager"}, {val:"manageress"}], verbs: [{val:"manage"}], adjs: [], advs: [] },
+                { root: "Necessary", nouns: [{val:"necessity"}], verbs: [{val:"necessitate"}], adjs: [{val:"necessary"}], advs: [{val:"necessarily"}] },
+                { root: "Complete", nouns: [{val:"completeness"}, {val:"completion"}], verbs: [{val:"complete"}], adjs: [{val:"complete"}], advs: [{val:"completely"}] },
+                { root: "Important", nouns: [{val:"importance"}], verbs: [], adjs: [{val:"important"}], advs: [{val:"importantly"}] },
+                { root: "Attention", nouns: [{val:"attention"}, {val:"attentiveness"}], verbs: [{val:"attend"}], adjs: [{val:"attentive"}], advs: [{val:"attentively"}] }
+            ]
         },
-        {
-            root: "Electric",
-            nouns: [{ val: "electrician" }, { val: "electricity" }, { val: "electronics" }, { val: "electrification" }],
-            verbs: [{ val: "electrify" }],
-            adjs: [{ val: "electric" }, { val: "electrical" }, { val: "electronic" }],
-            advs: []
+        "UNIT 4: REMEMBERING THE PAST": {
+            vocab: [
+                { word: "ancient", meaning: "cổ đại, lâu đời" },
+                { word: "abroad", meaning: "ở nước ngoài" },
+                { word: "absolutely", meaning: "tuyệt đối" },
+                { word: "alive", meaning: "sống động" },
+                { word: "ancestor", meaning: "tổ tiên" },
+                { word: "ankle", meaning: "mắt cá chân" },
+                { word: "anniversary", meaning: "ngày kỉ niệm, lễ kỉ niệm" },
+                { word: "associated", meaning: "liên quan" },
+                { word: "barefoot", meaning: "chân trần" },
+                { word: "basic", meaning: "cơ bản" },
+                { word: "castle", meaning: "lâu đài" },
+                { word: "communal", meaning: "dùng chung, thuộc cộng đồng" },
+                { word: "complex", meaning: "khu phức hợp, quần thể" },
+                { word: "contribute", meaning: "đóng góp" },
+                { word: "cuisine", meaning: "ẩm thực" },
+                { word: "damage", meaning: "thiệt hại" },
+                { word: "decide", meaning: "quyết định" },
+                { word: "deep-rooted", meaning: "lâu đời, ăn sâu bén rễ" },
+                { word: "disaster", meaning: "thảm họa" },
+                { word: "discover", meaning: "khám phá" },
+                { word: "effort", meaning: "nỗ lực" },
+                { word: "emperor", meaning: "hoàng đế" },
+                { word: "face to face", meaning: "trực tiếp, trực diện" },
+                { word: "fish and chips", meaning: "món cá và khoai tây rán" },
+                { word: "folk song", meaning: "nhạc dân ca" },
+                { word: "found", meaning: "thành lập" },
+                { word: "generation", meaning: "thế hệ" },
+                { word: "heritage", meaning: "di sản" },
+                { word: "impossible", meaning: "không thể" },
+                { word: "invention", meaning: "sáng chế" },
+                { word: "local custom", meaning: "phong tục địa phương" },
+                { word: "lunar month", meaning: "tháng âm lịch" },
+                { word: "magnificent", meaning: "hùng vĩ" },
+                { word: "monument", meaning: "tượng đài" },
+                { word: "mountainous", meaning: "núi non" },
+                { word: "nightmare", meaning: "ác mộng" },
+                { word: "observe", meaning: "duy trì, tuân theo" },
+                { word: "occupied", meaning: "có người ở" },
+                { word: "occupy", meaning: "chiếm giữ" },
+                { word: "pride", meaning: "tự hào" },
+                { word: "promote", meaning: "thúc đẩy" },
+                { word: "rebuild", meaning: "xây dựng lại" },
+                { word: "recognise", meaning: "công nhận", alt: ["recognise", "recognize"] },
+                { word: "religious", meaning: "(thuộc) tôn giáo" },
+                { word: "royal", meaning: "hoàng gia" },
+                { word: "safeguard", meaning: "bảo vệ" },
+                { word: "seaside", meaning: "bờ biển" },
+                { word: "seat belt", meaning: "dây an toàn" },
+                { word: "significant", meaning: "đáng kể" },
+                { word: "slice of lemon", meaning: "lát chanh" },
+                { word: "spring roll", meaning: "nem cuốn" },
+                { word: "structure", meaning: "cấu trúc" },
+                { word: "takeaway", meaning: "đồ ăn bán sẵn mang về" },
+                { word: "tourism", meaning: "du lịch" },
+                { word: "vinegar", meaning: "giấm" },
+                { word: "windmill", meaning: "cối xay gió" },
+                { word: "workshop", meaning: "hội thảo" },
+                { word: "worship", meaning: "sự thờ cúng" }
+            ],
+            families: [
+                { root: "Nation", nouns: [{val:"nation"}, {val:"nationality"}, {val:"nationalist"}, {val:"nationalization"}], verbs: [{val:"nationalize"}], adjs: [{val:"national"}], advs: [{val:"nationally"}] },
+                { root: "Religion", nouns: [{val:"religion"}, {val:"religionism"}, {val:"religiosity"}, {val:"religiousness"}], verbs: [], adjs: [{val:"religious"}], advs: [{val:"religiously"}] },
+                { root: "Culture", nouns: [{val:"culture"}, {val:"cultured"}], verbs: [], adjs: [{val:"cultural"}], advs: [{val:"culturally"}] },
+                { root: "Damage", nouns: [{val:"damage"}, {val:"damaging"}], verbs: [{val:"damage"}], adjs: [{val:"damageable"}, {val:"damaging"}], advs: [] },
+                { root: "Protect", nouns: [{val:"protection"}, {val:"protector"}], verbs: [{val:"protect"}], adjs: [{val:"protective"}], advs: [] },
+                { root: "Mountain", nouns: [{val:"mountain"}, {val:"mountaineer"}, {val:"mountaineering"}], verbs: [], adjs: [{val:"mountainous"}], advs: [] },
+                { root: "Music", nouns: [{val:"music"}, {val:"musician"}], verbs: [], adjs: [{val:"musical"}], advs: [] },
+                { root: "Decide", nouns: [{val:"decision"}], verbs: [{val:"decide"}], adjs: [{val:"decisive"}], advs: [{val:"decisively"}] }
+            ]
         },
-        {
-            root: "Danger",
-            nouns: [{ val: "danger" }],
-            verbs: [],
-            adjs: [{ val: "dangerous" }],
-            advs: [{ val: "dangerously" }]
+        "UNIT 5: OUR EXPERIENCES": {
+            vocab: [
+                { word: "actually", meaning: "thật sự" },
+                { word: "ankle", meaning: "mắt cá chân" },
+                { word: "army course", meaning: "khóa học quân sự" },
+                { word: "billiards", meaning: "bi-a" },
+                { word: "brilliant", meaning: "xuất chúng" },
+                { word: "bully", meaning: "bắt nạt" },
+                { word: "by mistake", meaning: "tình cờ" },
+                { word: "class monitor", meaning: "lớp trưởng" },
+                { word: "coral reef", meaning: "rạn san hô" },
+                { word: "deadline", meaning: "hạn chót" },
+                { word: "definitely", meaning: "hoàn toàn" },
+                { word: "distance", meaning: "khoảng cách" },
+                { word: "eco-tour", meaning: "chuyến du lịch sinh thái", alt: ["eco-tour", "ecotour"] },
+                { word: "ethnic", meaning: "thuộc dân tộc" },
+                { word: "exhilarating", meaning: "rất hào hứng" },
+                { word: "explore", meaning: "thám hiểm" },
+                { word: "facility", meaning: "cơ sở vật chất" },
+                { word: "flora and fauna", meaning: "động thực vật" },
+                { word: "gong", meaning: "cồng chiêng" },
+                { word: "grilled pork", meaning: "thịt lợn nướng" },
+                { word: "guess", meaning: "phỏng đoán" },
+                { word: "jeep", meaning: "xe jeep" },
+                { word: "local", meaning: "người dân địa phương" },
+                { word: "local speciality", meaning: "đặc sản địa phương", alt: ["local speciality", "local specialty"] },
+                { word: "magnificent", meaning: "tráng lệ, nguy nga" },
+                { word: "outskirts", meaning: "khu ngoại ô" },
+                { word: "peer", meaning: "người cùng địa vị" },
+                { word: "scenery", meaning: "phong cảnh" },
+                { word: "seabed", meaning: "đáy biển" },
+                { word: "site", meaning: "địa điểm" },
+                { word: "snorkelling", meaning: "lặn bằng ống thở", alt: ["snorkelling", "snorkeling"] },
+                { word: "soldier", meaning: "người lính" },
+                { word: "species", meaning: "chủng, loài" },
+                { word: "stream", meaning: "suối" },
+                { word: "submit", meaning: "nộp, đệ trình" },
+                { word: "suddenly", meaning: "đột nhiên, đột ngột" },
+                { word: "theme", meaning: "chủ đề" },
+                { word: "touching moment", meaning: "khoảnh khắc cảm động" },
+                { word: "training course", meaning: "khoá đào tạo" },
+                { word: "tribal dance", meaning: "điệu nhảy dân tộc" },
+                { word: "yacht", meaning: "du thuyền" },
+                { word: "youngster", meaning: "thanh niên" }
+            ],
+            families: [
+                { root: "Attend", nouns: [{val:"attendance"}, {val:"attendant"}, {val:"attention"}], verbs: [{val:"attend"}], adjs: [{val:"attentive"}], advs: [] },
+                { root: "Award", nouns: [{val:"award"}], verbs: [{val:"reward"}], adjs: [], advs: [] },
+                { root: "Communicate", nouns: [{val:"communication"}], verbs: [{val:"communicate"}], adjs: [{val:"communicative"}], advs: [] },
+                { root: "Embarrass", nouns: [{val:"embarrassment"}], verbs: [{val:"embarrass"}], adjs: [{val:"embarrassing"}, {val:"embarrassed"}], advs: [] },
+                { root: "Help", nouns: [{val:"helpfulness"}, {val:"helplessness"}], verbs: [{val:"help"}], adjs: [{val:"helpful"}, {val:"helpless"}], advs: [] },
+                { root: "Instruct", nouns: [{val:"instructor"}, {val:"instruction"}], verbs: [{val:"instruct"}], adjs: [], advs: [] },
+                { root: "Memory", nouns: [{val:"memory"}, {val:"memorial"}], verbs: [{val:"memorize"}], adjs: [{val:"memorial"}], advs: [] },
+                { root: "Please", nouns: [], verbs: [{val:"please"}], adjs: [{val:"pleased"}, {val:"pleasing"}, {val:"pleasant"}, {val:"unpleasant"}], advs: [] },
+                { root: "Present", nouns: [{val:"presentation"}, {val:"representative"}, {val:"representation"}], verbs: [{val:"present"}, {val:"represent"}], adjs: [{val:"present"}], advs: [] },
+                { root: "Respond", nouns: [{val:"response"}], verbs: [{val:"respond"}], adjs: [{val:"responsible"}, {val:"irresponsible"}], advs: [] },
+                { root: "Slip", nouns: [{val:"slippers"}], verbs: [{val:"slip"}], adjs: [{val:"slippery"}], advs: [] },
+                { root: "Special", nouns: [{val:"speciality"}, {val:"specialty"}, {val:"specialization"}], verbs: [{val:"specialize"}], adjs: [{val:"special"}], advs: [] }
+            ]
         },
-        {
-            root: "Tradition",
-            nouns: [{ val: "tradition" }],
-            verbs: [{ val: "traditionalize" }],
-            adjs: [{ val: "traditional" }],
-            advs: [{ val: "traditionally" }]
-        },
-        {
-            root: "Art",
-            nouns: [{ val: "art" }, { val: "artist" }],
-            verbs: [],
-            adjs: [{ val: "artistic" }],
-            advs: [{ val: "artistically" }]
+        "UNIT 6: VIETNAMESE LIFESTYLE: THEN AND NOW": {
+            vocab: [
+                { word: "lifestyle", meaning: "lối sống" },
+                { word: "leisure games", meaning: "các trò tiêu khiển" },
+                { word: "electronic device", meaning: "thiết bị điện tử" },
+                { word: "traditional game", meaning: "trò chơi dân gian" },
+                { word: "hole", meaning: "cái hố" },
+                { word: "moreover", meaning: "hơn thế nữa" },
+                { word: "opportunity", meaning: "cơ hội" },
+                { word: "improve", meaning: "cải thiện" },
+                { word: "condition", meaning: "điều kiện" },
+                { word: "living standard", meaning: "tiêu chuẩn sống" },
+                { word: "entertainment", meaning: "sự giải trí" },
+                { word: "mention", meaning: "đề cập đến" },
+                { word: "necessary", meaning: "cần thiết" },
+                { word: "positive", meaning: "tích cực" },
+                { word: "negative", meaning: "tiêu cực" },
+                { word: "previous", meaning: "trước" },
+                { word: "text", meaning: "nhắn tin / bản văn" },
+                { word: "means of transport", meaning: "phương tiện giao thông" },
+                { word: "firecracker", meaning: "pháo" },
+                { word: "exactly", meaning: "chính xác" },
+                { word: "pursue", meaning: "theo đuổi" },
+                { word: "democratic", meaning: "dân chủ" },
+                { word: "extend", meaning: "cơi nới, mở rộng" },
+                { word: "family-oriented", meaning: "hướng về gia đình" },
+                { word: "extended family", meaning: "gia đình nhiều thế hệ" },
+                { word: "nuclear family", meaning: "gia đình hai thế hệ" },
+                { word: "hide-and-seek", meaning: "trò trốn tìm" },
+                { word: "tug of war", meaning: "trò kéo co" },
+                { word: "marble", meaning: "viên bi, đá hoa" },
+                { word: "conflict", meaning: "mâu thuẫn, xung đột" },
+                { word: "influence", meaning: "ảnh hưởng / sự ảnh hưởng" },
+                { word: "frequently", meaning: "thường xuyên" },
+                { word: "research", meaning: "nghiên cứu" },
+                { word: "professional training", meaning: "sự đào tạo chuyên nghiệp" },
+                { word: "costume", meaning: "trang phục" },
+                { word: "comfort", meaning: "sự an ủi, dỗ dành" },
+                { word: "trend", meaning: "xu hướng" },
+                { word: "aspect", meaning: "khía cạnh" },
+                { word: "oil lamp", meaning: "đèn dầu" },
+                { word: "laboratory", meaning: "phòng thí nghiệm", alt: ["laboratory", "lab"] },
+                { word: "rare", meaning: "hiếm khi, hầu như không" },
+                { word: "require", meaning: "yêu cầu" },
+                { word: "main", meaning: "chính" },
+                { word: "northern", meaning: "(thuộc) hướng Bắc" },
+                { word: "type", meaning: "đánh máy / kiểu, loại" },
+                { word: "respect", meaning: "tôn trọng / sự tôn trọng" },
+                { word: "source", meaning: "nguồn" },
+                { word: "popularity", meaning: "tính phổ biến" },
+                { word: "ahead", meaning: "tiến xa hơn" },
+                { word: "generation gap", meaning: "khoảng cách thế hệ" },
+                { word: "family value", meaning: "giá trị gia đình" },
+                { word: "alive", meaning: "còn sống" },
+                { word: "privacy", meaning: "sự riêng tư" },
+                { word: "conversation", meaning: "cuộc hội thoại" },
+                { word: "right", meaning: "đúng / quyền" },
+                { word: "volume", meaning: "âm lượng, thể tích" },
+                { word: "exhibition", meaning: "cuộc triển lãm" },
+                { word: "farming tool", meaning: "dụng cụ nông nghiệp" },
+                { word: "sunset", meaning: "hoàng hôn" },
+                { word: "sunrise", meaning: "bình minh" },
+                { word: "monument", meaning: "đài tưởng niệm" },
+                { word: "flood", meaning: "ngập lụt / lũ lụt" }
+            ],
+            families: [
+                { root: "Apply", nouns: [{val:"application"}, {val:"applicant"}], verbs: [{val:"apply"}], adjs: [], advs: [] },
+                { root: "Depend", nouns: [{val:"dependence"}, {val:"independence"}], verbs: [{val:"depend"}], adjs: [{val:"dependent"}, {val:"independent"}], advs: [] },
+                { root: "Describe", nouns: [{val:"description"}], verbs: [{val:"describe"}], adjs: [], advs: [] },
+                { root: "Free", nouns: [{val:"freedom"}], verbs: [], adjs: [{val:"free"}], advs: [] },
+                { root: "Generate", nouns: [{val:"generation"}, {val:"generator"}], verbs: [{val:"generate"}], adjs: [], advs: [] },
+                { root: "History", nouns: [{val:"history"}, {val:"historian"}], verbs: [], adjs: [{val:"historic"}, {val:"historical"}], advs: [] },
+                { root: "Inform", nouns: [{val:"information"}, {val:"informant"}], verbs: [{val:"inform"}], adjs: [{val:"informative"}], advs: [] },
+                { root: "Memory", nouns: [{val:"memory"}, {val:"memorial"}], verbs: [{val:"memorise"}, {val:"memorize"}], adjs: [{val:"memorial"}], advs: [] },
+                { root: "Person", nouns: [{val:"person"}, {val:"personnel"}, {val:"personality"}], verbs: [], adjs: [{val:"personal"}, {val:"impersonal"}], advs: [] },
+                { root: "Produce", nouns: [{val:"production"}, {val:"producer"}, {val:"product"}], verbs: [{val:"produce"}], adjs: [{val:"productive"}], advs: [] },
+                { root: "Relate", nouns: [{val:"relation"}, {val:"relationship"}, {val:"relative"}], verbs: [{val:"relate"}], adjs: [{val:"relative"}], advs: [{val:"relatively"}] },
+                { root: "Social", nouns: [{val:"socialisation"}, {val:"socialization"}], verbs: [{val:"socialise"}, {val:"socialize"}], adjs: [{val:"social"}, {val:"sociable"}], advs: [] },
+                { root: "Value", nouns: [{val:"value"}], verbs: [{val:"value"}], adjs: [{val:"valuable"}, {val:"invaluable"}], advs: [] },
+                { root: "Vary", nouns: [{val:"variety"}, {val:"variant"}], verbs: [{val:"vary"}], adjs: [{val:"various"}, {val:"variant"}], advs: [] }
+            ]
         }
-    ];
+    };
 
     let currentUnitName = "";
     let studentName = "";
+    let activeVocabList = [];
+    let activeFamilies = [];
     let currentT1 = [], currentT2 = [], currentT3Slots = [];
     let scoreT1 = 0, scoreT2 = 0, scoreT3 = 0;
 
@@ -885,13 +1220,25 @@
     }
 
     function normalize(str) {
-        return str.trim().toLowerCase().replace(/[\s\-_]+/g, '');
+        return str.trim().toLowerCase().replace(/[\s\-_/()]+/g, '');
     }
 
     function startUnit(unitName) {
         const nameInput = document.getElementById('student-name').value.trim();
         studentName = nameInput || "Anonymous Student";
         currentUnitName = unitName;
+
+        if (unitName === 'ALL UNITS') {
+            activeVocabList = [];
+            activeFamilies = [];
+            Object.keys(unitsDatabase).forEach(key => {
+                activeVocabList.push(...unitsDatabase[key].vocab);
+                activeFamilies.push(...unitsDatabase[key].families);
+            });
+        } else {
+            activeVocabList = unitsDatabase[unitName].vocab;
+            activeFamilies = unitsDatabase[unitName].families;
+        }
 
         document.getElementById('unit-screen').style.display = 'none';
         document.getElementById('step-nav').style.display = 'flex';
@@ -930,10 +1277,10 @@
         document.getElementById('nav-2').className = 'step-item';
         document.getElementById('nav-3').className = 'step-item';
 
-        const shuffled = shuffle(fullVocabPool);
+        const shuffled = shuffle(activeVocabList);
         currentT1 = shuffled.slice(0, 10);
         currentT2 = shuffled.slice(10, 20).map(item => {
-            const wrongOpts = shuffle(fullVocabPool.filter(v => v.word !== item.word))
+            const wrongOpts = shuffle(activeVocabList.filter(v => v.word !== item.word))
                 .slice(0, 3)
                 .map(v => v.meaning);
             const options = shuffle([item.meaning, ...wrongOpts]);
@@ -990,7 +1337,8 @@
             const input = document.getElementById(`t1_in_${idx}`);
             const fb = document.getElementById(`t1_fb_${idx}`);
             const userVal = normalize(input.value);
-            const isMatch = item.alt.some(ans => normalize(ans) === userVal);
+            const altList = item.alt ? item.alt : [item.word];
+            const isMatch = altList.some(ans => normalize(ans) === userVal);
 
             input.disabled = true;
             if (isMatch && userVal !== '') {
@@ -1085,9 +1433,9 @@
         document.getElementById('nav-2').className = 'step-item done';
     }
 
-    // TASK 3: Word Form
+    // TASK 3: Word Form (XÁO TRỘN CÁC HÀNG HỌ TỪ)
     function setupTask3() {
-        const shuffledFamilies = shuffle(wordFamilies);
+        const shuffledFamilies = shuffle(activeFamilies);
         let allWords = [];
 
         shuffledFamilies.forEach((fam, famIdx) => {
@@ -1189,6 +1537,7 @@
         saveAndShowFinalSummary();
     }
 
+    // Gửi điểm lên Firebase Realtime Database
     function saveAndShowFinalSummary() {
         const totalScore = scoreT1 + scoreT2 + scoreT3;
         const now = new Date();
@@ -1234,7 +1583,7 @@
             });
     }
 
-    // Lắng nghe dữ liệu real-time và render đồng thời vào cả 2 bảng (Trang chủ & Tổng kết)
+    // Lắng nghe dữ liệu real-time từ Firebase cho cả 2 bảng
     function initRealtimeLeaderboard() {
         const homeTbody = document.getElementById('home-history-tbody');
         const summaryTbody = document.getElementById('summary-history-tbody');
