@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Vocabulary Revision</title>
+    <!-- Firebase SDK (Compat Version) -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --grad-bg: linear-gradient(135deg, #ff4757 0%, #ff7f50 40%, #ffa502 100%);
+            --grad-red: linear-gradient(135deg, #ff4757 0%, #ee5253 100%);
+            --grad-gold: linear-gradient(135deg, #ffa502 0%, #ffbe76 100%);
+            --grad-red-orange: linear-gradient(135deg, #ff4757 0%, #ff7f50 100%);
+            --grad-hero: linear-gradient(135deg, #ff4757 0%, #ffa502 100%);
+            --white: #ffffff;
+            --soft-yellow: #fff9e6;
+            --accent-yellow: #f59e0b;
+            --text-dark: #2f3542;
+            --text-muted: #747d8c;
+            --border-soft: #f1f2f6;
+            --correct: #e67e22;
+            --correct-bg: #fff5e6;
+            --wrong: #ff4757;
+            --wrong-bg: #ffebee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--grad-bg);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-dark);
+            padding: 30px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            padding: 36px 28px;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border: 4px solid #ffffff;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .main-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--grad-red-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Unit Selector */
+        .unit-screen {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .student-name-input {
+            width: 100%;
+            max-width: 380px;
+            padding: 12px 18px;
+            border: 2px solid var(--border-soft);
+            border-radius: 14px;
+            font-size: 1rem;
+            outline: none;
+            margin: 12px auto 20px auto;
+            display: block;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .student-name-input:focus {
+            border-color: #ffa502;
+            box-shadow: 0 4px 14px rgba(255, 165, 2, 0.2);
+        }
+
+        .unit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 560px) {
+            .unit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .unit-card {
+            background: #ffffff;
+            border: 2px solid var(--border-soft);
+            border-radius: 20px;
+            padding: 24px 16px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 90px;
+        }
+
+        .unit-card.unit-card-hero {
+            grid-column: 1 / -1;
+            background: var(--grad-hero);
+            border: none;
+            padding: 28px 20px;
+            min-height: 100px;
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        .unit-card.unit-card-hero h3 {
+            color: #ffffff;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .unit-card.unit-card-hero:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(255, 71, 87, 0.45);
+        }
+
+        .unit-card-sub::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--grad-red);
+        }
+
+        .unit-card-sub.gold::before {
+            background: var(--grad-gold);
+        }
+
+        .unit-card-sub:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(255, 71, 87, 0.15);
+            border-color: #ffa502;
+        }
+
+        .unit-card h3 {
+            font-size: 1.15rem;
+            color: var(--text-dark);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin: 0;
+        }
+
+        /* Step Progress */
+        .step-nav {
+            display: none;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .step-nav::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #f1f2f6;
+            transform: translateY(-50%);
+            z-index: 1;
+            border-radius: 4px;
+        }
+
+        .step-item {
+            position: relative;
+            z-index: 2;
+            background: #ffffff;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 2px solid #e4e7eb;
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .step-item.active {
+            border-color: #ff4757;
+            color: #ff4757;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(255, 71, 87, 0.15);
+        }
+
+        .step-item.done {
+            border-color: #ffa502;
+            background: var(--soft-yellow);
+            color: #d35400;
+        }
+
+        /* Task Cards */
+        .task-card {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .task-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 22px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #f1f2f6;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ff4757;
+        }
+
+        .section-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .question-item {
+            margin-bottom: 16px;
+            padding: 16px 20px;
+            background: #ffffff;
+            border-radius: 18px;
+            border: 2px solid #f1f2f6;
+            transition: all 0.2s;
+        }
+
+        .question-item:focus-within {
+            border-color: #ffa502;
+            box-shadow: 0 4px 14px rgba(255, 165, 2, 0.15);
+        }
+
+        .question-label {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.98rem;
+            color: #2f3542;
+        }
+
+        .question-label strong {
+            color: #ff4757;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e4e7eb;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            outline: none;
+            background: #fdfdfd;
+            transition: all 0.2s;
+        }
+
+        .text-input:focus {
+            border-color: #ffa502;
+            background: #ffffff;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 560px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #fcfcfc;
+            border: 2px solid #e4e7eb;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            border-color: #ffa502;
+            background: var(--soft-yellow);
+        }
+
+        .option-label input {
+            accent-color: #ff4757;
+            cursor: pointer;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 2px solid #f1f2f6;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f1f2f6;
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--grad-gold);
+            color: #78350f;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .table-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid #e4e7eb;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            outline: none;
+            background: #fff;
+        }
+
+        .table-input:disabled {
+            background-color: #f8f9fa;
+            color: #a4b0be;
+            border-color: #e4e7eb;
+        }
+
+        .table-input:focus {
+            border-color: #ffa502;
+        }
+
+        .cell-item {
+            margin-bottom: 6px;
+        }
+
+        .cell-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Buttons */
+        .btn-group {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: var(--grad-red-orange);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 71, 87, 0.35);
+        }
+
+        .btn-primary:disabled {
+            background: #dcdde1;
+            color: #747d8c;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-next {
+            background: var(--grad-gold);
+            color: #78350f;
+            display: none;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 165, 2, 0.35);
+        }
+
+        .btn-reset {
+            background: var(--grad-red-orange);
+            color: #fff;
+            margin-top: 16px;
+        }
+
+        .unfilled-warning {
+            font-size: 0.85rem;
+            color: #ff4757;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Feedback */
+        .feedback {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .fb-correct {
+            color: #d35400;
+        }
+
+        .fb-wrong {
+            color: var(--wrong);
+        }
+
+        .input-correct {
+            border-color: #ffa502 !important;
+            background-color: var(--soft-yellow) !important;
+        }
+
+        .input-wrong {
+            border-color: var(--wrong) !important;
+            background-color: var(--wrong-bg) !important;
+        }
+
+        /* Result Banners */
+        .step-result-banner {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: var(--grad-gold);
+            color: #78350f;
+            font-weight: 800;
+            text-align: center;
+            display: none;
+            box-shadow: 0 4px 12px rgba(255, 165, 2, 0.2);
+        }
+
+        .final-summary {
+            display: none;
+            margin-top: 24px;
+            padding: 28px;
+            background: #ffffff;
+            border-radius: 24px;
+            border: 3px solid #ffa502;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 165, 2, 0.15);
+        }
+
+        .final-summary h2 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: var(--grad-red-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 16px 0;
+            border-top: 2px dashed #f1f2f6;
+            border-bottom: 2px dashed #f1f2f6;
+        }
+
+        .score-pill {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .score-pill span:first-child {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .score-pill span:last-child {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #ff4757;
+        }
+
+        /* Leaderboard Section */
+        .history-section {
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .history-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-soft);
+        }
+
+        .history-table th {
+            background: #f8f9fa;
+            color: var(--text-dark);
+            padding: 8px 10px;
+            font-weight: 700;
+        }
+
+        .history-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .sync-status {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 class="main-title">ENGLISH VOCABULARY REVISION</h1>
+    </header>
+
+    <!-- UNIT SELECTION -->
+    <div class="unit-screen" id="unit-screen">
+        <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 600;">Enter your name to record your score:</p>
+        <input type="text" class="student-name-input" id="student-name" placeholder="Your Name (e.g. Nam Nguyen)">
+
+        <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 600; margin-top: 10px;">Choose a unit to start practicing:</p>
+        <div class="unit-grid">
+            <div class="unit-card unit-card-hero" onclick="startUnit('ALL UNITS')">
+                <h3>ALL UNITS</h3>
+            </div>
+            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 1: LOCAL COMMUNITY')">
+                <h3>UNIT 1: LOCAL COMMUNITY</h3>
+            </div>
+            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 2: CITY LIFE')">
+                <h3>UNIT 2: CITY LIFE</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="step-nav" id="step-nav">
+        <div class="step-item active" id="nav-1">1. Write Words</div>
+        <div class="step-item" id="nav-2">2. Multiple Choice</div>
+        <div class="step-item" id="nav-3">3. Word Form</div>
+    </div>
+
+    <!-- TASK 1 -->
+    <div class="task-card" id="task1-card">
+        <div class="section-header">
+            <div class="section-title">Part 1: Vocabulary Recall</div>
+            <div class="section-desc">Type the correct English words for the 10 Vietnamese meanings below</div>
+        </div>
+        <div id="t1-container"></div>
+        <div class="step-result-banner" id="t1-banner"></div>
+        <div class="btn-group">
+            <div class="unfilled-warning" id="t1-warning">Please answer all 10 questions before submitting</div>
+            <button class="btn btn-primary" id="t1-submit-btn" onclick="gradeTask1()" disabled>Submit Part 1</button>
+            <button class="btn btn-next" id="t1-next-btn" onclick="goToTask(2)">Next: Part 2 →</button>
+        </div>
+    </div>
+
+    <!-- TASK 2 -->
+    <div class="task-card" id="task2-card">
+        <div class="section-header">
+            <div class="section-title">Part 2: Multiple Choice</div>
+            <div class="section-desc">Select the correct Vietnamese meaning for each of the 10 English words</div>
+        </div>
+        <div id="t2-container"></div>
+        <div class="step-result-banner" id="t2-banner"></div>
+        <div class="btn-group">
+            <div class="unfilled-warning" id="t2-warning">Please answer all 10 questions before submitting</div>
+            <button class="btn btn-primary" id="t2-submit-btn" onclick="gradeTask2()" disabled>Submit Part 2</button>
+            <button class="btn btn-next" id="t2-next-btn" onclick="goToTask(3)">Next: Part 3 →</button>
+        </div>
+    </div>
+
+    <!-- TASK 3 -->
+    <div class="task-card" id="task3-card">
+        <div class="section-header">
+            <div class="section-title">Part 3: Word Formation</div>
+            <div class="section-desc">Fill in the 10 missing word forms in the chart</div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">Root</th>
+                        <th style="width: 32%;">Noun</th>
+                        <th style="width: 16%;">Verb</th>
+                        <th style="width: 17%;">Adj</th>
+                        <th style="width: 17%;">Adv</th>
+                    </tr>
+                </thead>
+                <tbody id="t3-container"></tbody>
+            </table>
+        </div>
+        <div class="step-result-banner" id="t3-banner"></div>
+        <div class="btn-group">
+            <div class="unfilled-warning" id="t3-warning">Please fill in all 10 blanks before submitting</div>
+            <button class="btn btn-primary" id="t3-submit-btn" onclick="gradeTask3()" disabled>Submit Part 3</button>
+        </div>
+    </div>
+
+    <!-- FINAL SUMMARY -->
+    <div class="final-summary" id="final-summary">
+        <h2>🎉 SUMMARY OF RESULTS</h2>
+        <p style="font-size: 0.95rem; color: var(--text-muted);" id="final-unit-name"></p>
+        
+        <div class="score-row">
+            <div class="score-pill">
+                <span>Part 1</span>
+                <span id="final-s1">0/10</span>
+            </div>
+            <div class="score-pill">
+                <span>Part 2</span>
+                <span id="final-s2">0/10</span>
+            </div>
+            <div class="score-pill">
+                <span>Part 3</span>
+                <span id="final-s3">0/10</span>
+            </div>
+            <div class="score-pill">
+                <span>Total Score</span>
+                <span id="final-total" style="color: #ff4757;">0/30</span>
+            </div>
+        </div>
+
+        <!-- LIVE FIREBASE LEADERBOARD -->
+        <div class="history-section">
+            <div class="history-title">
+                <span>🏆 Live Class Leaderboard</span>
+            </div>
+            <div class="sync-status" id="sync-status">Connected to Firebase Realtime Database</div>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Time</th>
+                            <th>Topic</th>
+                            <th>P1</th>
+                            <th>P2</th>
+                            <th>P3</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <button class="btn btn-reset" onclick="returnToUnitSelect()">🔄 Choose Another Unit / Try Again</button>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDMCcJ0_wC40ldpHMtCOnHOYeob47V0ngg",
+        authDomain: "vocab-quiz-59f19.firebaseapp.com",
+        databaseURL: "https://vocab-quiz-59f19-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "vocab-quiz-59f19",
+        storageBucket: "vocab-quiz-59f19.firebasestorage.app",
+        messagingSenderId: "62650483991",
+        appId: "1:62650483991:web:952463dc27abab53bd6352",
+        measurementId: "G-J36GC6TZZJ"
+    };
+
+    let database = null;
+    try {
+        firebase.initializeApp(firebaseConfig);
+        database = firebase.database();
+        initRealtimeLeaderboard();
+    } catch (e) {
+        console.error("Firebase init error:", e);
+    }
+
+    const fullVocabPool = [
+        { word: "artisan", meaning: "thợ làm nghề thủ công", alt: ["artisan"] },
+        { word: "attraction", meaning: "điểm thu hút", alt: ["attraction"] },
+        { word: "check-up", meaning: "kiểm tra, kiểm soát", alt: ["check-up", "check up", "checkup"] },
+        { word: "community", meaning: "cộng đồng", alt: ["community"] },
+        { word: "community helper", meaning: "người phục vụ cộng đồng", alt: ["community helper"] },
+        { word: "conical hat", meaning: "nón lá", alt: ["conical hat"] },
+        { word: "craft village", meaning: "làng nghề thủ công", alt: ["craft village"] },
+        { word: "crime", meaning: "tội phạm", alt: ["crime"] },
+        { word: "delivery person", meaning: "nhân viên giao hàng", alt: ["delivery person"] },
+        { word: "electrician", meaning: "thợ điện", alt: ["electrician"] },
+        { word: "equipment", meaning: "thiết bị", alt: ["equipment"] },
+        { word: "facilities", meaning: "cơ sở vật chất", alt: ["facilities"] },
+        { word: "firefighter", meaning: "lính cứu hoả", alt: ["firefighter"] },
+        { word: "fragrance", meaning: "hương thơm", alt: ["fragrance"] },
+        { word: "function", meaning: "chức năng", alt: ["function"] },
+        { word: "garbage collector", meaning: "nhân viên dọn vệ sinh", alt: ["garbage collector"] },
+        { word: "generation", meaning: "thế hệ", alt: ["generation"] },
+        { word: "handcraft", meaning: "thủ công", alt: ["handcraft"] },
+        { word: "handicraft", meaning: "sản phẩm thủ công", alt: ["handicraft"] },
+        { word: "house-warming party", meaning: "tiệc khai trương nhà mới", alt: ["house-warming party", "house warming party"] },
+        { word: "lanterns", meaning: "đèn lồng", alt: ["lanterns", "lantern"] },
+        { word: "local park", meaning: "công viên địa phương", alt: ["local park"] },
+        { word: "neighbourhood", meaning: "hàng xóm, láng giềng", alt: ["neighbourhood", "neighborhood"] },
+        { word: "obey", meaning: "tuân thủ", alt: ["obey"] },
+        { word: "original", meaning: "nguyên bản", alt: ["original"] },
+        { word: "particular area", meaning: "khu vực cụ thể", alt: ["particular area"] },
+        { word: "pedestrian", meaning: "người đi bộ", alt: ["pedestrian"] },
+        { word: "pleasant", meaning: "dễ chịu", alt: ["pleasant"] },
+        { word: "police officer", meaning: "công an", alt: ["police officer"] },
+        { word: "pottery", meaning: "đồ gốm", alt: ["pottery"] },
+        { word: "preserve", meaning: "bảo tồn", alt: ["preserve"] },
+        { word: "prevent", meaning: "ngăn chặn", alt: ["prevent"] },
+        { word: "process", meaning: "quy trình", alt: ["process"] },
+        { word: "relationship", meaning: "mối quan hệ", alt: ["relationship"] },
+        { word: "seagull", meaning: "chim hải âu", alt: ["seagull"] },
+        { word: "shorten", meaning: "rút ngắn", alt: ["shorten"] },
+        { word: "solve", meaning: "giải quyết", alt: ["solve"] },
+        { word: "souvenir", meaning: "đồ lưu niệm", alt: ["souvenir"] },
+        { word: "speciality", meaning: "đặc sản", alt: ["speciality", "specialty"] },
+        { word: "stuff", meaning: "đồ đạc", alt: ["stuff"] },
+        { word: "suburb", meaning: "vùng ngoại ô", alt: ["suburb"] },
+        { word: "technique", meaning: "kỹ thuật", alt: ["technique"] },
+        { word: "tourist attraction", meaning: "điểm du lịch", alt: ["tourist attraction"] },
+        { word: "traditional", meaning: "truyền thống", alt: ["traditional"] },
+        { word: "useful", meaning: "hữu ích", alt: ["useful"] },
+        { word: "well-known", meaning: "nổi tiếng", alt: ["well-known", "well known"] },
+        { word: "wire", meaning: "dây điện", alt: ["wire"] },
+        { word: "worldwide", meaning: "trên toàn thế giới", alt: ["worldwide"] },
+        { word: "wrap", meaning: "bọc, gói, quấn", alt: ["wrap"] }
+    ];
+
+    const wordFamilies = [
+        {
+            root: "Community",
+            nouns: [{ val: "community" }, { val: "communist" }],
+            verbs: [{ val: "communize" }],
+            adjs: [],
+            advs: []
+        },
+        {
+            root: "Environment",
+            nouns: [{ val: "environment" }, { val: "environmentalist" }],
+            verbs: [],
+            adjs: [{ val: "environmental" }],
+            advs: []
+        },
+        {
+            root: "Equip",
+            nouns: [{ val: "equipment" }],
+            verbs: [{ val: "equip" }],
+            adjs: [{ val: "equipped" }],
+            advs: []
+        },
+        {
+            root: "Electric",
+            nouns: [{ val: "electrician" }, { val: "electricity" }, { val: "electronics" }, { val: "electrification" }],
+            verbs: [{ val: "electrify" }],
+            adjs: [{ val: "electric" }, { val: "electrical" }, { val: "electronic" }],
+            advs: []
+        },
+        {
+            root: "Danger",
+            nouns: [{ val: "danger" }],
+            verbs: [],
+            adjs: [{ val: "dangerous" }],
+            advs: [{ val: "dangerously" }]
+        },
+        {
+            root: "Tradition",
+            nouns: [{ val: "tradition" }],
+            verbs: [{ val: "traditionalize" }],
+            adjs: [{ val: "traditional" }],
+            advs: [{ val: "traditionally" }]
+        },
+        {
+            root: "Art",
+            nouns: [{ val: "art" }, { val: "artist" }],
+            verbs: [],
+            adjs: [{ val: "artistic" }],
+            advs: [{ val: "artistically" }]
+        }
+    ];
+
+    let currentUnitName = "";
+    let studentName = "";
+    let currentT1 = [], currentT2 = [], currentT3Slots = [];
+    let scoreT1 = 0, scoreT2 = 0, scoreT3 = 0;
+
+    function shuffle(arr) {
+        return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function normalize(str) {
+        return str.trim().toLowerCase().replace(/[\s\-_]+/g, '');
+    }
+
+    function startUnit(unitName) {
+        const nameInput = document.getElementById('student-name').value.trim();
+        studentName = nameInput || "Anonymous Student";
+        currentUnitName = unitName;
+
+        document.getElementById('unit-screen').style.display = 'none';
+        document.getElementById('step-nav').style.display = 'flex';
+        initQuiz();
+    }
+
+    function returnToUnitSelect() {
+        document.getElementById('final-summary').style.display = 'none';
+        document.getElementById('step-nav').style.display = 'none';
+        document.querySelectorAll('.task-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('unit-screen').style.display = 'block';
+    }
+
+    function initQuiz() {
+        scoreT1 = 0; scoreT2 = 0; scoreT3 = 0;
+        document.getElementById('final-summary').style.display = 'none';
+        goToTask(1);
+
+        ['t1', 't2', 't3'].forEach(prefix => {
+            const btn = document.getElementById(`${prefix}-submit-btn`);
+            btn.style.display = 'block';
+            btn.disabled = true;
+
+            const warning = document.getElementById(`${prefix}-warning`);
+            if (warning) warning.style.display = 'block';
+
+            const nextBtn = document.getElementById(`${prefix}-next-btn`);
+            if (nextBtn) nextBtn.style.display = 'none';
+
+            const banner = document.getElementById(`${prefix}-banner`);
+            banner.style.display = 'none';
+            banner.textContent = '';
+        });
+
+        document.getElementById('nav-1').className = 'step-item active';
+        document.getElementById('nav-2').className = 'step-item';
+        document.getElementById('nav-3').className = 'step-item';
+
+        const shuffled = shuffle(fullVocabPool);
+        currentT1 = shuffled.slice(0, 10);
+        currentT2 = shuffled.slice(10, 20).map(item => {
+            const wrongOpts = shuffle(fullVocabPool.filter(v => v.word !== item.word))
+                .slice(0, 3)
+                .map(v => v.meaning);
+            const options = shuffle([item.meaning, ...wrongOpts]);
+            return {
+                word: item.word,
+                options: options,
+                correctIdx: options.indexOf(item.meaning),
+                correctText: item.meaning
+            };
+        });
+
+        renderTask1();
+        renderTask2();
+        setupTask3();
+    }
+
+    // TASK 1: Input English Word
+    function renderTask1() {
+        const container = document.getElementById('t1-container');
+        container.innerHTML = '';
+        currentT1.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.innerHTML = `
+                <div class="question-label">Question ${idx + 1}. Meaning: <strong>${item.meaning}</strong></div>
+                <input type="text" class="text-input" id="t1_in_${idx}" placeholder="Type English word..." oninput="checkCompletionTask1()">
+                <div class="feedback" id="t1_fb_${idx}"></div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function checkCompletionTask1() {
+        let filledCount = 0;
+        for (let i = 0; i < 10; i++) {
+            const val = document.getElementById(`t1_in_${i}`).value.trim();
+            if (val !== '') filledCount++;
+        }
+        const btn = document.getElementById('t1-submit-btn');
+        const warning = document.getElementById('t1-warning');
+        if (filledCount === 10) {
+            btn.disabled = false;
+            warning.style.display = 'none';
+        } else {
+            btn.disabled = true;
+            warning.style.display = 'block';
+            warning.textContent = `Completed ${filledCount}/10 questions. Fill all to submit.`;
+        }
+    }
+
+    function gradeTask1() {
+        scoreT1 = 0;
+        currentT1.forEach((item, idx) => {
+            const input = document.getElementById(`t1_in_${idx}`);
+            const fb = document.getElementById(`t1_fb_${idx}`);
+            const userVal = normalize(input.value);
+            const isMatch = item.alt.some(ans => normalize(ans) === userVal);
+
+            input.disabled = true;
+            if (isMatch && userVal !== '') {
+                scoreT1++;
+                input.className = 'text-input input-correct';
+                fb.textContent = '✓ Correct';
+                fb.className = 'feedback fb-correct';
+            } else {
+                input.className = 'text-input input-wrong';
+                fb.textContent = `✗ Correct answer: ${item.word}`;
+                fb.className = 'feedback fb-wrong';
+            }
+        });
+
+        const banner = document.getElementById('t1-banner');
+        banner.style.display = 'block';
+        banner.textContent = `Part 1 Score: ${scoreT1}/10 correct`;
+
+        document.getElementById('t1-submit-btn').style.display = 'none';
+        document.getElementById('t1-next-btn').style.display = 'block';
+        document.getElementById('nav-1').className = 'step-item done';
+    }
+
+    // TASK 2: Multiple Choice
+    function renderTask2() {
+        const container = document.getElementById('t2-container');
+        container.innerHTML = '';
+        currentT2.forEach((item, idx) => {
+            let optsHtml = '';
+            item.options.forEach((opt, optIdx) => {
+                optsHtml += `
+                    <label class="option-label" id="t2_lbl_${idx}_${optIdx}">
+                        <input type="radio" name="t2_q_${idx}" value="${optIdx}" onchange="checkCompletionTask2()">
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.innerHTML = `
+                <div class="question-label">Question ${idx + 1}. Word: <strong>${item.word}</strong></div>
+                <div class="options-grid">${optsHtml}</div>
+                <div class="feedback" id="t2_fb_${idx}"></div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function checkCompletionTask2() {
+        let selectedCount = 0;
+        for (let i = 0; i < 10; i++) {
+            if (document.querySelector(`input[name="t2_q_${i}"]:checked`)) {
+                selectedCount++;
+            }
+        }
+        const btn = document.getElementById('t2-submit-btn');
+        const warning = document.getElementById('t2-warning');
+        if (selectedCount === 10) {
+            btn.disabled = false;
+            warning.style.display = 'none';
+        } else {
+            btn.disabled = true;
+            warning.style.display = 'block';
+            warning.textContent = `Completed ${selectedCount}/10 questions. Select all to submit.`;
+        }
+    }
+
+    function gradeTask2() {
+        scoreT2 = 0;
+        currentT2.forEach((item, idx) => {
+            const selected = document.querySelector(`input[name="t2_q_${idx}"]:checked`);
+            const fb = document.getElementById(`t2_fb_${idx}`);
+
+            document.querySelectorAll(`input[name="t2_q_${idx}"]`).forEach(r => r.disabled = true);
+
+            if (selected && parseInt(selected.value) === item.correctIdx) {
+                scoreT2++;
+                fb.textContent = '✓ Correct';
+                fb.className = 'feedback fb-correct';
+            } else {
+                fb.textContent = `✗ Correct answer: ${item.correctText}`;
+                fb.className = 'feedback fb-wrong';
+            }
+        });
+
+        const banner = document.getElementById('t2-banner');
+        banner.style.display = 'block';
+        banner.textContent = `Part 2 Score: ${scoreT2}/10 correct`;
+
+        document.getElementById('t2-submit-btn').style.display = 'none';
+        document.getElementById('t2-next-btn').style.display = 'block';
+        document.getElementById('nav-2').className = 'step-item done';
+    }
+
+    // TASK 3: Word Form (ĐÃ ĐẢO NGẪU NHIÊN THỨ TỰ CÁC HÀNG)
+    function setupTask3() {
+        const shuffledFamilies = shuffle(wordFamilies);
+        let allWords = [];
+
+        shuffledFamilies.forEach((fam, famIdx) => {
+            ['nouns', 'verbs', 'adjs', 'advs'].forEach(type => {
+                fam[type].forEach((w, wordIdx) => {
+                    allWords.push({ famIdx, type, wordIdx, val: w.val });
+                });
+            });
+        });
+
+        currentT3Slots = shuffle(allWords).slice(0, 10);
+
+        const tbody = document.getElementById('t3-container');
+        tbody.innerHTML = '';
+
+        shuffledFamilies.forEach((fam, fIdx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${fam.root}</strong></td>
+                <td>${renderCellGroup(fam.nouns, fIdx, 'nouns', currentT3Slots)}</td>
+                <td>${renderCellGroup(fam.verbs, fIdx, 'verbs', currentT3Slots)}</td>
+                <td>${renderCellGroup(fam.adjs, fIdx, 'adjs', currentT3Slots)}</td>
+                <td>${renderCellGroup(fam.advs, fIdx, 'advs', currentT3Slots)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderCellGroup(wordList, famIdx, type, blankSlots) {
+        if (!wordList || wordList.length === 0) {
+            return '<span style="color:#dcdde1;">—</span>';
+        }
+        return wordList.map((item, wIdx) => {
+            const isBlank = blankSlots.some(s => s.famIdx === famIdx && s.type === type && s.wordIdx === wIdx);
+            if (isBlank) {
+                return `
+                    <div class="cell-item">
+                        <input type="text" class="table-input" id="t3_in_${famIdx}_${type}_${wIdx}" placeholder="..." oninput="checkCompletionTask3()">
+                        <div class="feedback" id="t3_fb_${famIdx}_${type}_${wIdx}"></div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="cell-item">
+                        <input type="text" class="table-input" value="${item.val}" disabled>
+                    </div>
+                `;
+            }
+        }).join('');
+    }
+
+    function checkCompletionTask3() {
+        let filledCount = 0;
+        currentT3Slots.forEach(slot => {
+            const input = document.getElementById(`t3_in_${slot.famIdx}_${slot.type}_${slot.wordIdx}`);
+            if (input && input.value.trim() !== '') filledCount++;
+        });
+
+        const btn = document.getElementById('t3-submit-btn');
+        const warning = document.getElementById('t3-warning');
+        if (filledCount === 10) {
+            btn.disabled = false;
+            warning.style.display = 'none';
+        } else {
+            btn.disabled = true;
+            warning.style.display = 'block';
+            warning.textContent = `Completed ${filledCount}/10 blanks. Fill all to submit.`;
+        }
+    }
+
+    function gradeTask3() {
+        scoreT3 = 0;
+        currentT3Slots.forEach(slot => {
+            const input = document.getElementById(`t3_in_${slot.famIdx}_${slot.type}_${slot.wordIdx}`);
+            const fb = document.getElementById(`t3_fb_${slot.famIdx}_${slot.type}_${slot.wordIdx}`);
+            const userVal = normalize(input.value);
+            const correctVal = normalize(slot.val);
+
+            input.disabled = true;
+            if (userVal === correctVal && userVal !== '') {
+                scoreT3++;
+                input.className = 'table-input input-correct';
+                fb.textContent = '✓';
+                fb.className = 'feedback fb-correct';
+            } else {
+                input.className = 'table-input input-wrong';
+                fb.textContent = slot.val;
+                fb.className = 'feedback fb-wrong';
+            }
+        });
+
+        const banner = document.getElementById('t3-banner');
+        banner.style.display = 'block';
+        banner.textContent = `Part 3 Score: ${scoreT3}/10 correct`;
+
+        document.getElementById('t3-submit-btn').style.display = 'none';
+        document.getElementById('nav-3').className = 'step-item done';
+
+        saveAndShowFinalSummary();
+    }
+
+    function saveAndShowFinalSummary() {
+        const totalScore = scoreT1 + scoreT2 + scoreT3;
+        const now = new Date();
+        const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')} - ${now.getDate()}/${now.getMonth() + 1}`;
+
+        const summary = document.getElementById('final-summary');
+        document.getElementById('final-unit-name').textContent = `Student: ${studentName} | Topic: ${currentUnitName}`;
+        document.getElementById('final-s1').textContent = `${scoreT1}/10`;
+        document.getElementById('final-s2').textContent = `${scoreT2}/10`;
+        document.getElementById('final-s3').textContent = `${scoreT3}/10`;
+        document.getElementById('final-total').textContent = `${totalScore}/30`;
+
+        summary.style.display = 'block';
+        summary.scrollIntoView({ behavior: 'smooth' });
+
+        const syncStatus = document.getElementById('sync-status');
+
+        if (!database) {
+            syncStatus.textContent = "⚠️ Firebase is not connected.";
+            return;
+        }
+
+        syncStatus.textContent = "Saving your score to Firebase...";
+
+        const record = {
+            name: studentName,
+            time: timeString,
+            topic: currentUnitName.replace('UNIT ', 'U'),
+            p1: `${scoreT1}/10`,
+            p2: `${scoreT2}/10`,
+            p3: `${scoreT3}/10`,
+            total: `${totalScore}/30`,
+            timestamp: Date.now()
+        };
+
+        database.ref('leaderboard').push(record)
+            .then(() => {
+                syncStatus.textContent = "✓ Score saved! Live leaderboard synced.";
+            })
+            .catch(err => {
+                syncStatus.textContent = "Error saving score to Firebase.";
+                console.error(err);
+            });
+    }
+
+    function initRealtimeLeaderboard() {
+        const tbody = document.getElementById('history-tbody');
+        database.ref('leaderboard').orderByChild('timestamp').limitToLast(30).on('value', snapshot => {
+            tbody.innerHTML = '';
+            const data = [];
+            snapshot.forEach(child => {
+                data.push(child.val());
+            });
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No records yet.</td></tr>`;
+                return;
+            }
+
+            data.reverse().forEach(rec => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${rec.name || 'Anonymous'}</strong></td>
+                    <td>${rec.time}</td>
+                    <td><strong>${rec.topic}</strong></td>
+                    <td>${rec.p1}</td>
+                    <td>${rec.p2}</td>
+                    <td>${rec.p3}</td>
+                    <td><strong style="color:#ff4757;">${rec.total}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        });
+    }
+
+    function goToTask(stepNum) {
+        document.querySelectorAll('.task-card').forEach(c => c.classList.remove('active'));
+        document.getElementById(`task${stepNum}-card`).classList.add('active');
+
+        document.querySelectorAll('.step-item').forEach((item, idx) => {
+            if (idx + 1 === stepNum) item.classList.add('active');
+            else item.classList.remove('active');
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
