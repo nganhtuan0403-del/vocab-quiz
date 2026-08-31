@@ -1,89 +1,726 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>English Vocabulary Revision - Grade 9</title>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <style>
-        :root{--grad-bg:linear-gradient(135deg,#ff4757,#ff7f50 40%,#ffa502);--grad-red:linear-gradient(135deg,#ff4757,#ee5253);--grad-gold:linear-gradient(135deg,#ffa502,#ffbe76);--grad-ro:linear-gradient(135deg,#ff4757,#ff7f50);--soft-yellow:#fff9e6;--text-dark:#2f3542;--text-muted:#747d8c;--border:#f1f2f6}
-        *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
-        body{background:var(--grad-bg) fixed;min-height:100vh;color:var(--text-dark);padding:30px 16px;display:flex;justify-content:center}
-        .container{width:100%;max-width:820px;background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);padding:36px 28px;border-radius:28px;box-shadow:0 20px 40px rgba(0,0,0,0.15);border:4px solid #fff}
-        header{text-align:center;margin-bottom:24px}
-        .badge-grade{display:inline-block;background:var(--grad-red);color:#fff;font-weight:900;font-size:.85rem;padding:4px 16px;border-radius:99px;letter-spacing:1px;box-shadow:0 4px 10px rgba(255,71,87,.35);margin-bottom:6px}
-        .main-title{font-size:1.8rem;font-weight:900;background:var(--grad-ro);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase}
-        .quiz-nav-bar{display:none;justify-content:space-between;gap:12px;padding:10px 14px;background:#fff9f0;border:1.5px solid #ffeaa7;border-radius:16px;margin-bottom:20px}
-        .btn-nav-action{padding:8px 14px;font-size:.85rem;font-weight:700;border-radius:10px;cursor:pointer;border:1.5px solid #e4e7eb;background:#fff;color:var(--text-dark)}
-        .btn-nav-action:hover:not(:disabled){background:var(--soft-yellow);border-color:#ffa502;color:#d35400}
-        .btn-nav-action:disabled{opacity:.45;cursor:not-allowed}
-        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999}
-        .modal-box{background:#fff;padding:24px;border-radius:20px;max-width:400px;width:90%;text-align:center;box-shadow:0 15px 30px rgba(0,0,0,.25)}
-        .modal-box h3{color:#ff4757;margin-bottom:10px}
-        .modal-box p{font-size:.9rem;color:var(--text-muted);line-height:1.5;margin-bottom:20px}
-        .modal-btn{padding:10px 18px;font-weight:700;border-radius:12px;border:none;cursor:pointer}
-        .student-name-input{width:100%;max-width:380px;padding:12px 18px;border:2px solid var(--border);border-radius:14px;font-size:1rem;outline:none;margin:12px auto 20px;display:block;text-align:center;font-weight:600}
-        .student-name-input:focus,.text-input:focus,.table-input:focus{border-color:#ffa502}
-        .unit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
-        @media(max-width:560px){.unit-grid{grid-template-columns:1fr}}
-        .unit-card{background:#fff;border:2px solid var(--border);border-radius:18px;padding:20px 14px;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:80px;font-weight:800}
-        .unit-card.unit-card-hero{grid-column:1/-1;background:var(--grad-ro);border:none;color:#fff;font-size:1.35rem;min-height:90px;box-shadow:0 8px 20px rgba(255,71,87,.3)}
-        .unit-card-sub::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:var(--grad-red)}
-        .unit-card-sub.gold::before{background:var(--grad-gold)}
-        .step-nav{display:none;justify-content:space-between;position:relative;margin-bottom:24px}
-        .step-nav::before{content:'';position:absolute;top:50%;left:0;right:0;height:4px;background:#f1f2f6;transform:translateY(-50%);z-index:1}
-        .step-item{position:relative;z-index:2;background:#fff;padding:8px 16px;border-radius:99px;font-size:.85rem;font-weight:700;border:2px solid #e4e7eb;color:var(--text-muted)}
-        .step-item.active{border-color:#ff4757;color:#ff4757}
-        .step-item.done{border-color:#ffa502;background:var(--soft-yellow);color:#d35400}
-        .task-card{display:none}.task-card.active{display:block;animation:fadeIn .3s ease}
-        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-        .section-header{margin-bottom:22px;padding-bottom:12px;border-bottom:2px dashed #f1f2f6}
-        .section-title{font-size:1.25rem;font-weight:800;color:#ff4757}
-        .section-desc{font-size:.88rem;color:var(--text-muted);margin-top:4px}
-        .question-item{margin-bottom:16px;padding:16px 20px;background:#fff;border-radius:18px;border:2px solid #f1f2f6}
-        .text-input{width:100%;padding:12px 16px;border:2px solid #e4e7eb;border-radius:14px;outline:none}
-        .options-grid{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:560px){.options-grid{grid-template-columns:1fr 1fr}}
-        .option-label{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fcfcfc;border:2px solid #e4e7eb;border-radius:14px;cursor:pointer;font-size:.92rem}
-        .table-wrap{overflow-x:auto;border-radius:18px;border:2px solid #f1f2f6}
-        table{width:100%;border-collapse:collapse;font-size:.92rem}
-        th,td{padding:12px 10px;border-bottom:1px solid #f1f2f6;vertical-align:top}
-        th{background:var(--grad-gold);color:#78350f;font-weight:800;text-align:left}
-        .table-input{width:100%;padding:8px 10px;border:1.5px solid #e4e7eb;border-radius:10px;font-size:.85rem;outline:none}
-        .table-input:disabled{background:#f8f9fa;color:#a4b0be}
-        .btn{width:100%;padding:15px 20px;border:none;border-radius:16px;font-size:1rem;font-weight:800;cursor:pointer}
-        .btn-primary{background:var(--grad-ro);color:#fff;margin-top:10px}
-        .btn-primary:disabled{background:#dcdde1;color:#747d8c;cursor:not-allowed}
-        .btn-next{background:var(--grad-gold);color:#78350f;display:none;margin-top:10px}
-        .feedback{font-size:.82rem;font-weight:700;margin-top:6px}
-        .fb-correct{color:#d35400}.fb-wrong{color:#ff4757}
-        .input-correct{border-color:#ffa502!important;background:var(--soft-yellow)!important}
-        .input-wrong{border-color:#ff4757!important;background:#ffebee!important}
-        .step-result-banner{margin-top:18px;padding:14px;border-radius:14px;background:var(--grad-gold);color:#78350f;font-weight:800;text-align:center;display:none}
-        .final-summary{display:none;margin-top:24px;padding:28px;background:#fff;border-radius:24px;border:3px solid #ffa502;text-align:center}
-        .score-row{display:flex;justify-content:space-around;margin:20px 0;padding:16px 0;border-top:2px dashed #f1f2f6;border-bottom:2px dashed #f1f2f6}
-        .history-section{margin-top:28px;text-align:left}
-        .history-table{width:100%;border-collapse:collapse;font-size:.85rem;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
-        .history-table th,.history-table td{padding:8px 10px;border-bottom:1px solid var(--border)}
-        .sync-status{font-size:.8rem;color:var(--text-muted);font-weight:600;margin-bottom:8px;text-align:center}
+        :root {
+            --grad-bg: linear-gradient(135deg, #ff4757 0%, #ff7f50 40%, #ffa502 100%);
+            --grad-red: linear-gradient(135deg, #ff4757 0%, #ee5253 100%);
+            --grad-gold: linear-gradient(135deg, #ffa502 0%, #ffbe76 100%);
+            --grad-red-orange: linear-gradient(135deg, #ff4757 0%, #ff7f50 100%);
+            --grad-hero: linear-gradient(135deg, #ff4757 0%, #ffa502 100%);
+            --white: #ffffff;
+            --soft-yellow: #fff9e6;
+            --accent-yellow: #f59e0b;
+            --text-dark: #2f3542;
+            --text-muted: #747d8c;
+            --border-soft: #f1f2f6;
+            --correct: #e67e22;
+            --correct-bg: #fff5e6;
+            --wrong: #ff4757;
+            --wrong-bg: #ffebee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--grad-bg);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-dark);
+            padding: 30px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 820px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            padding: 36px 28px;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border: 4px solid #ffffff;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .title-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .badge-grade {
+            display: inline-block;
+            background: var(--grad-red);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 0.85rem;
+            padding: 4px 16px;
+            border-radius: 9999px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(255, 71, 87, 0.35);
+        }
+
+        .main-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--grad-red-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Quiz Navigation Bar */
+        .quiz-nav-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            background: #fff9f0;
+            border: 1.5px solid #ffeaa7;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .btn-nav-action {
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1.5px solid #e4e7eb;
+            background: #ffffff;
+            color: var(--text-dark);
+            transition: all 0.2s ease;
+        }
+
+        .btn-nav-action:hover:not(:disabled) {
+            background: var(--soft-yellow);
+            border-color: #ffa502;
+            color: #d35400;
+        }
+
+        .btn-nav-action:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Modal Confirmation */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+
+        .modal-box h3 {
+            font-size: 1.2rem;
+            color: #ff4757;
+            margin-bottom: 10px;
+        }
+
+        .modal-box p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn-cancel {
+            background: #f1f2f6;
+            color: var(--text-dark);
+        }
+
+        .modal-btn-confirm {
+            background: #ff4757;
+            color: #ffffff;
+        }
+
+        /* Unit Selector Screen */
+        .unit-screen {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .student-name-input {
+            width: 100%;
+            max-width: 380px;
+            padding: 12px 18px;
+            border: 2px solid var(--border-soft);
+            border-radius: 14px;
+            font-size: 1rem;
+            outline: none;
+            margin: 12px auto 20px auto;
+            display: block;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .student-name-input:focus {
+            border-color: #ffa502;
+            box-shadow: 0 4px 14px rgba(255, 165, 2, 0.2);
+        }
+
+        .unit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 560px) {
+            .unit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .unit-card {
+            background: #ffffff;
+            border: 2px solid var(--border-soft);
+            border-radius: 18px;
+            padding: 20px 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .unit-card.unit-card-hero {
+            grid-column: 1 / -1;
+            background: var(--grad-hero);
+            border: none;
+            padding: 24px 20px;
+            min-height: 90px;
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        .unit-card.unit-card-hero h3 {
+            color: #ffffff;
+            font-size: 1.35rem;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .unit-card.unit-card-hero:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(255, 71, 87, 0.45);
+        }
+
+        .unit-card-sub::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--grad-red);
+        }
+
+        .unit-card-sub.gold::before {
+            background: var(--grad-gold);
+        }
+
+        .unit-card-sub:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 18px rgba(255, 71, 87, 0.15);
+            border-color: #ffa502;
+        }
+
+        .unit-card h3 {
+            font-size: 1rem;
+            color: var(--text-dark);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            margin: 0;
+        }
+
+        /* Navigation Steps */
+        .step-nav {
+            display: none;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .step-nav::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #f1f2f6;
+            transform: translateY(-50%);
+            z-index: 1;
+            border-radius: 4px;
+        }
+
+        .step-item {
+            position: relative;
+            z-index: 2;
+            background: #ffffff;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 2px solid #e4e7eb;
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .step-item.active {
+            border-color: #ff4757;
+            color: #ff4757;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(255, 71, 87, 0.15);
+        }
+
+        .step-item.done {
+            border-color: #ffa502;
+            background: var(--soft-yellow);
+            color: #d35400;
+        }
+
+        /* Task Cards */
+        .task-card {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .task-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 22px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #f1f2f6;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ff4757;
+        }
+
+        .section-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .question-item {
+            margin-bottom: 16px;
+            padding: 16px 20px;
+            background: #ffffff;
+            border-radius: 18px;
+            border: 2px solid #f1f2f6;
+            transition: all 0.2s;
+        }
+
+        .question-item:focus-within {
+            border-color: #ffa502;
+            box-shadow: 0 4px 14px rgba(255, 165, 2, 0.15);
+        }
+
+        .question-label {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.98rem;
+            color: #2f3542;
+        }
+
+        .question-label strong {
+            color: #ff4757;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e4e7eb;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            outline: none;
+            background: #fdfdfd;
+            transition: all 0.2s;
+        }
+
+        .text-input:focus {
+            border-color: #ffa502;
+            background: #ffffff;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 560px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #fcfcfc;
+            border: 2px solid #e4e7eb;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            border-color: #ffa502;
+            background: var(--soft-yellow);
+        }
+
+        .option-label input {
+            accent-color: #ff4757;
+            cursor: pointer;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 2px solid #f1f2f6;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f1f2f6;
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--grad-gold);
+            color: #78350f;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .table-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid #e4e7eb;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            outline: none;
+            background: #fff;
+        }
+
+        .table-input:disabled {
+            background-color: #f8f9fa;
+            color: #a4b0be;
+            border-color: #e4e7eb;
+        }
+
+        .table-input:focus {
+            border-color: #ffa502;
+        }
+
+        .cell-item {
+            margin-bottom: 6px;
+        }
+
+        .cell-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Buttons */
+        .btn-group {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: var(--grad-red-orange);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 71, 87, 0.35);
+        }
+
+        .btn-primary:disabled {
+            background: #dcdde1;
+            color: #747d8c;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-next {
+            background: var(--grad-gold);
+            color: #78350f;
+            display: none;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 165, 2, 0.35);
+        }
+
+        .btn-reset {
+            background: var(--grad-red-orange);
+            color: #fff;
+            margin-top: 16px;
+        }
+
+        .unfilled-warning {
+            font-size: 0.85rem;
+            color: #ff4757;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Feedback */
+        .feedback {
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .fb-correct {
+            color: #d35400;
+        }
+
+        .fb-wrong {
+            color: var(--wrong);
+        }
+
+        .input-correct {
+            border-color: #ffa502 !important;
+            background-color: var(--soft-yellow) !important;
+        }
+
+        .input-wrong {
+            border-color: var(--wrong) !important;
+            background-color: var(--wrong-bg) !important;
+        }
+
+        /* Result Banners */
+        .step-result-banner {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: var(--grad-gold);
+            color: #78350f;
+            font-weight: 800;
+            text-align: center;
+            display: none;
+            box-shadow: 0 4px 12px rgba(255, 165, 2, 0.2);
+        }
+
+        .final-summary {
+            display: none;
+            margin-top: 24px;
+            padding: 28px;
+            background: #ffffff;
+            border-radius: 24px;
+            border: 3px solid #ffa502;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 165, 2, 0.15);
+        }
+
+        .final-summary h2 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: var(--grad-red-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 16px 0;
+            border-top: 2px dashed #f1f2f6;
+            border-bottom: 2px dashed #f1f2f6;
+        }
+
+        .score-pill {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .score-pill span:first-child {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .score-pill span:last-child {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #ff4757;
+        }
+
+        /* Leaderboard Section */
+        .history-section {
+            margin-top: 28px;
+            text-align: left;
+        }
+
+        .history-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-soft);
+        }
+
+        .history-table th {
+            background: #f8f9fa;
+            color: var(--text-dark);
+            padding: 8px 10px;
+            font-weight: 700;
+        }
+
+        .history-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .sync-status {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
 
-<div id="confirmModal" class="modal-overlay" style="display:none;">
+<div id="confirmModal" class="modal-overlay" style="display: none;">
     <div class="modal-box">
         <h3>Xác nhận quay về trang chủ</h3>
-        <p>Bạn đang làm dở bài kiểm tra. Tiến trình hiện tại sẽ bị mất nếu quay về bây giờ.</p>
-        <div style="display:flex;justify-content:center;gap:10px;">
-            <button type="button" id="btnCancelExit" class="modal-btn" style="background:#f1f2f6;">Tiếp tục làm</button>
-            <button type="button" id="btnConfirmExit" class="modal-btn" style="background:#ff4757;color:#fff;">Rời khỏi</button>
+        <p>Bạn đang trong quá trình làm bài. Toàn bộ tiến trình làm bài chưa nộp sẽ bị mất nếu bạn quay về trang chọn bài lúc này.</p>
+        <div class="modal-buttons">
+            <button type="button" id="btnCancelExit" class="modal-btn modal-btn-cancel">Tiếp tục làm</button>
+            <button type="button" id="btnConfirmExit" class="modal-btn modal-btn-confirm">Rời khỏi</button>
         </div>
     </div>
 </div>
 
 <div class="container">
     <header>
-        <span class="badge-grade">GRADE 9</span>
-        <h1 class="main-title">ENGLISH VOCABULARY REVISION</h1>
+        <div class="title-container">
+            <span class="badge-grade">GRADE 9</span>
+            <h1 class="main-title">ENGLISH VOCABULARY REVISION</h1>
+        </div>
     </header>
 
     <div class="quiz-nav-bar" id="quiz-nav-bar">
@@ -91,279 +728,1125 @@
         <button type="button" class="btn-nav-action" id="btn-back-prev">← Back to Previous Part</button>
     </div>
 
-    <!-- Unit Screen -->
     <div class="unit-screen" id="unit-screen">
-        <p style="color:var(--text-muted);font-weight:600;">Enter your name to record your score:</p>
+        <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 600;">Enter your name to record your score:</p>
         <input type="text" class="student-name-input" id="student-name" placeholder="Your Name (e.g. Nam Nguyen)">
-        <p style="color:var(--text-muted);font-weight:600;margin-top:10px;">Choose a unit to start practicing:</p>
+
+        <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 600; margin-top: 10px;">Choose a unit to start practicing:</p>
         <div class="unit-grid">
-            <div class="unit-card unit-card-hero" onclick="startUnit('ALL UNITS')">ALL UNITS</div>
-            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 1: LOCAL COMMUNITY')">UNIT 1: LOCAL COMMUNITY</div>
-            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 2: CITY LIFE')">UNIT 2: CITY LIFE</div>
-            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 3: HEALTHY LIVING FOR TEENS')">UNIT 3: HEALTHY LIVING</div>
-            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 4: REMEMBERING THE PAST')">UNIT 4: THE PAST</div>
-            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 5: OUR EXPERIENCES')">UNIT 5: EXPERIENCES</div>
-            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 6: VIETNAMESE LIFESTYLE: THEN AND NOW')">UNIT 6: LIFESTYLE</div>
+            <div class="unit-card unit-card-hero" onclick="startUnit('ALL UNITS')">
+                <h3>ALL UNITS</h3>
+            </div>
+            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 1: LOCAL COMMUNITY')">
+                <h3>UNIT 1: LOCAL COMMUNITY</h3>
+            </div>
+            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 2: CITY LIFE')">
+                <h3>UNIT 2: CITY LIFE</h3>
+            </div>
+            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 3: HEALTHY LIVING FOR TEENS')">
+                <h3>UNIT 3: HEALTHY LIVING FOR TEENS</h3>
+            </div>
+            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 4: REMEMBERING THE PAST')">
+                <h3>UNIT 4: REMEMBERING THE PAST</h3>
+            </div>
+            <div class="unit-card unit-card-sub" onclick="startUnit('UNIT 5: OUR EXPERIENCES')">
+                <h3>UNIT 5: OUR EXPERIENCES</h3>
+            </div>
+            <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 6: VIETNAMESE LIFESTYLE: THEN AND NOW')">
+                <h3>UNIT 6: VIETNAMESE LIFESTYLE</h3>
+            </div>
         </div>
+
         <div class="history-section">
-            <h3 style="margin-bottom:8px;">🏆 Live Class Leaderboard</h3>
-            <div class="sync-status" id="home-sync-status">Connecting to database...</div>
-            <div class="table-wrap"><table class="history-table"><thead><tr><th>Student</th><th>Time</th><th>Topic</th><th>P1</th><th>P2</th><th>P3</th><th>Total</th></tr></thead><tbody id="home-history-tbody"></tbody></table></div>
+            <div class="history-title">
+                <span>🏆 Live Class Leaderboard</span>
+            </div>
+            <div class="sync-status" id="home-sync-status">Connecting to live database...</div>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Time</th>
+                            <th>Topic</th>
+                            <th>P1</th>
+                            <th>P2</th>
+                            <th>P3</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="home-history-tbody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
-    <!-- Nav Tabs -->
     <div class="step-nav" id="step-nav">
         <div class="step-item active" id="nav-1">1. Write Words</div>
         <div class="step-item" id="nav-2">2. Multiple Choice</div>
         <div class="step-item" id="nav-3">3. Word Form</div>
     </div>
 
-    <!-- Part 1 -->
     <div class="task-card" id="task1-card">
-        <div class="section-header"><div class="section-title">Part 1: Vocabulary Recall</div><div class="section-desc" id="t1-desc"></div></div>
+        <div class="section-header">
+            <div class="section-title">Part 1: Vocabulary Recall</div>
+            <div class="section-desc" id="t1-desc">Type the correct English words for the Vietnamese meanings below</div>
+        </div>
         <div id="t1-container"></div>
         <div class="step-result-banner" id="t1-banner"></div>
-        <button class="btn btn-primary" id="t1-submit-btn" onclick="gradeTask1()" disabled>Submit Part 1</button>
-        <button class="btn btn-next" id="t1-next-btn" onclick="goToTask(2)">Next: Part 2 →</button>
+        <div class="btn-group">
+            <div class="unfilled-warning" id="t1-warning">Please answer all questions before submitting</div>
+            <button class="btn btn-primary" id="t1-submit-btn" onclick="gradeTask1()" disabled>Submit Part 1</button>
+            <button class="btn btn-next" id="t1-next-btn" onclick="goToTask(2)">Next: Part 2 →</button>
+        </div>
     </div>
 
-    <!-- Part 2 -->
     <div class="task-card" id="task2-card">
-        <div class="section-header"><div class="section-title">Part 2: Multiple Choice</div><div class="section-desc" id="t2-desc"></div></div>
+        <div class="section-header">
+            <div class="section-title">Part 2: Multiple Choice</div>
+            <div class="section-desc" id="t2-desc">Select the correct Vietnamese meaning for each of the English words</div>
+        </div>
         <div id="t2-container"></div>
         <div class="step-result-banner" id="t2-banner"></div>
-        <button class="btn btn-primary" id="t2-submit-btn" onclick="gradeTask2()" disabled>Submit Part 2</button>
-        <button class="btn btn-next" id="t2-next-btn" onclick="goToTask(3)">Next: Part 3 →</button>
+        <div class="btn-group">
+            <div class="unfilled-warning" id="t2-warning">Please answer all questions before submitting</div>
+            <button class="btn btn-primary" id="t2-submit-btn" onclick="gradeTask2()" disabled>Submit Part 2</button>
+            <button class="btn btn-next" id="t2-next-btn" onclick="goToTask(3)">Next: Part 3 →</button>
+        </div>
     </div>
 
-    <!-- Part 3 -->
     <div class="task-card" id="task3-card">
-        <div class="section-header"><div class="section-title">Part 3: Word Formation</div><div class="section-desc" id="t3-desc"></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Root</th><th>Noun</th><th>Verb</th><th>Adj</th><th>Adv</th></tr></thead><tbody id="t3-container"></tbody></table></div>
+        <div class="section-header">
+            <div class="section-title">Part 3: Word Formation</div>
+            <div class="section-desc" id="t3-desc">Fill in the missing word forms in the chart</div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">Root</th>
+                        <th style="width: 32%;">Noun</th>
+                        <th style="width: 16%;">Verb</th>
+                        <th style="width: 17%;">Adj</th>
+                        <th style="width: 17%;">Adv</th>
+                    </tr>
+                </thead>
+                <tbody id="t3-container"></tbody>
+            </table>
+        </div>
         <div class="step-result-banner" id="t3-banner"></div>
-        <button class="btn btn-primary" id="t3-submit-btn" onclick="gradeTask3()" disabled>Submit Part 3</button>
+        <div class="btn-group">
+            <div class="unfilled-warning" id="t3-warning">Please fill in all blanks before submitting</div>
+            <button class="btn btn-primary" id="t3-submit-btn" onclick="gradeTask3()" disabled>Submit Part 3</button>
+        </div>
     </div>
 
-    <!-- Summary -->
     <div class="final-summary" id="final-summary">
         <h2>🎉 SUMMARY OF RESULTS</h2>
-        <p style="color:var(--text-muted);" id="final-unit-name"></p>
+        <p style="font-size: 0.95rem; color: var(--text-muted);" id="final-unit-name"></p>
+        
         <div class="score-row">
-            <div><strong>Part 1</strong><p id="final-s1">0/10</p></div>
-            <div><strong>Part 2</strong><p id="final-s2">0/10</p></div>
-            <div><strong>Part 3</strong><p id="final-s3">0/10</p></div>
-            <div><strong>Total</strong><p id="final-total" style="color:#ff4757;font-weight:900;">0/30</p></div>
+            <div class="score-pill">
+                <span>Part 1</span>
+                <span id="final-s1">0/10</span>
+            </div>
+            <div class="score-pill">
+                <span>Part 2</span>
+                <span id="final-s2">0/10</span>
+            </div>
+            <div class="score-pill">
+                <span>Part 3</span>
+                <span id="final-s3">0/10</span>
+            </div>
+            <div class="score-pill">
+                <span>Total Score</span>
+                <span id="final-total" style="color: #ff4757;">0/30</span>
+            </div>
         </div>
+
         <div class="history-section">
-            <h3 style="margin-bottom:8px;">🏆 Live Class Leaderboard</h3>
-            <div class="sync-status" id="summary-sync-status"></div>
-            <div class="table-wrap"><table class="history-table"><thead><tr><th>Student</th><th>Time</th><th>Topic</th><th>P1</th><th>P2</th><th>P3</th><th>Total</th></tr></thead><tbody id="summary-history-tbody"></tbody></table></div>
+            <div class="history-title">
+                <span>🏆 Live Class Leaderboard</span>
+            </div>
+            <div class="sync-status" id="summary-sync-status">Live results synced</div>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Time</th>
+                            <th>Topic</th>
+                            <th>P1</th>
+                            <th>P2</th>
+                            <th>P3</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summary-history-tbody"></tbody>
+                </table>
+            </div>
         </div>
-        <button class="btn btn-primary" style="margin-top:16px;" onclick="returnToUnitSelect()">🔄 Choose Another Unit</button>
+
+        <button class="btn btn-reset" onclick="returnToUnitSelect()">🔄 Choose Another Unit / Try Again</button>
     </div>
 </div>
 
 <script>
-    // Dữ liệu unitsDatabase đặt ở đây hoặc tách ra file data.js riêng
-    const unitsDatabase = {
-        "UNIT 1: LOCAL COMMUNITY": {
-            vocab: [{word:"artisan",meaning:"thợ làm nghề thủ công"},{word:"attraction",meaning:"điểm thu hút"},{word:"community",meaning:"cộng đồng"},{word:"electrician",meaning:"thợ điện"},{word:"handicraft",meaning:"sản phẩm thủ công"}],
-            families: [{root:"Community",nouns:[{val:"community"}],verbs:[{val:"communize"}],adjs:[],advs:[]},{root:"Tradition",nouns:[{val:"tradition"}],verbs:[],adjs:[{val:"traditional"}],advs:[{val:"traditionally"}]}]
-        },
-        "UNIT 2: CITY LIFE": {
-            vocab: [{word:"bustling",meaning:"hối hả, nhộn nhịp"},{word:"convenient",meaning:"thuận tiện"},{word:"metro",meaning:"hệ thống tàu điện ngầm"},{word:"suburb",meaning:"ngoại ô"}],
-            families: [{root:"Attract",nouns:[{val:"attraction"}],verbs:[{val:"attract"}],adjs:[{val:"attractive"}],advs:[{val:"attractively"}]}]
-        }
-        // Thêm tiếp các Unit còn lại...
+    // Firebase Config
+    const firebaseConfig = {
+        apiKey: "AIzaSyDMCcJ0_wC40ldpHMtCOnHOYeob47V0ngg",
+        authDomain: "vocab-quiz-59f19.firebaseapp.com",
+        databaseURL: "https://vocab-quiz-59f19-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "vocab-quiz-59f19",
+        storageBucket: "vocab-quiz-59f19.firebasestorage.app",
+        messagingSenderId: "62650483991",
+        appId: "1:62650483991:web:952463dc27abab53bd6352",
+        measurementId: "G-J36GC6TZZJ"
     };
 
-    let currentUnit="", studentName="", activeVocab=[], activeFam=[], curT1=[], curT2=[], curT3Slots=[];
-    let s1=0, s2=0, s3=0, curStep=1, inProgress=false, db=null;
-
-    const $ = id => document.getElementById(id);
-    const shuffle = arr => [...arr].sort(() => Math.random() - .5);
-    const norm = str => (str||'').trim().toLowerCase().replace(/[\s\-_/()]+/g, '');
-
+    let database = null;
     try {
-        firebase.initializeApp({
-            apiKey:"AIzaSyDMCcJ0_wC40ldpHMtCOnHOYeob47V0ngg",
-            databaseURL:"https://vocab-quiz-59f19-default-rtdb.asia-southeast1.firebasedatabase.app"
-        });
-        db = firebase.database();
-        initLeaderboard();
-    }catch(e){console.error(e);}
+        firebase.initializeApp(firebaseConfig);
+        database = firebase.database();
+        initRealtimeLeaderboard();
+    } catch (e) {
+        console.error("Firebase init error:", e);
+    }
 
-    $('btn-back-home').onclick = () => inProgress ? $('confirmModal').style.display='flex' : returnToUnitSelect();
-    $('btnCancelExit').onclick = () => $('confirmModal').style.display='none';
-    $('btnConfirmExit').onclick = () => { $('confirmModal').style.display='none'; returnToUnitSelect(); };
-    $('btn-back-prev').onclick = () => { if(curStep>1) goToTask(curStep-1); };
-
-    function startUnit(name) {
-        studentName = $('student-name').value.trim() || "Anonymous Student";
-        currentUnit = name;
-        activeVocab = []; activeFam = [];
-        if (name === 'ALL UNITS') {
-            Object.values(unitsDatabase).forEach(u => { activeVocab.push(...u.vocab); activeFam.push(...u.families); });
-        } else {
-            activeVocab = unitsDatabase[name]?.vocab || [];
-            activeFam = unitsDatabase[name]?.families || [];
+    // =========================================================================
+    // DATABASE TOÀN BỘ 6 UNITS
+    // =========================================================================
+    const unitsDatabase = {
+        "UNIT 1: LOCAL COMMUNITY": {
+            vocab: [
+                { word: "artisan", meaning: "thợ làm nghề thủ công" },
+                { word: "attraction", meaning: "điểm thu hút" },
+                { word: "check-up", meaning: "kiểm tra, kiểm soát", alt: ["check-up", "check up", "checkup"] },
+                { word: "community", meaning: "cộng đồng" },
+                { word: "community helper", meaning: "người phục vụ cộng đồng" },
+                { word: "conical hat", meaning: "nón lá" },
+                { word: "craft village", meaning: "làng nghề thủ công" },
+                { word: "crime", meaning: "tội phạm" },
+                { word: "delivery person", meaning: "nhân viên giao hàng" },
+                { word: "electrician", meaning: "thợ điện" },
+                { word: "equipment", meaning: "thiết bị" },
+                { word: "facilities", meaning: "cơ sở vật chất" },
+                { word: "firefighter", meaning: "lính cứu hoả" },
+                { word: "fragrance", meaning: "hương thơm" },
+                { word: "function", meaning: "chức năng" },
+                { word: "garbage collector", meaning: "nhân viên dọn vệ sinh" },
+                { word: "generation", meaning: "thế hệ" },
+                { word: "handcraft", meaning: "thủ công" },
+                { word: "handicraft", meaning: "sản phẩm thủ công" },
+                { word: "house-warming party", meaning: "tiệc khai trương nhà mới" },
+                { word: "lanterns", meaning: "đèn lồng", alt: ["lanterns", "lantern"] },
+                { word: "local park", meaning: "công viên địa phương" },
+                { word: "neighbourhood", meaning: "hàng xóm, láng giềng", alt: ["neighbourhood", "neighborhood"] },
+                { word: "obey", meaning: "tuân thủ" },
+                { word: "original", meaning: "nguyên bản" },
+                { word: "particular area", meaning: "khu vực cụ thể" },
+                { word: "pedestrian", meaning: "người đi bộ" },
+                { word: "pleasant", meaning: "dễ chịu" },
+                { word: "police officer", meaning: "công an" },
+                { word: "pottery", meaning: "đồ gốm" },
+                { word: "preserve", meaning: "bảo tồn" },
+                { word: "prevent", meaning: "ngăn chặn" },
+                { word: "process", meaning: "quy trình" },
+                { word: "relationship", meaning: "mối quan hệ" },
+                { word: "seagull", meaning: "chim hải âu" },
+                { word: "shorten", meaning: "rút ngắn" },
+                { word: "solve", meaning: "giải quyết" },
+                { word: "souvenir", meaning: "đồ lưu niệm" },
+                { word: "speciality", meaning: "đặc sản", alt: ["speciality", "specialty"] },
+                { word: "stuff", meaning: "đồ đạc" },
+                { word: "suburb", meaning: "vùng ngoại ô" },
+                { word: "technique", meaning: "kỹ thuật" },
+                { word: "tourist attraction", meaning: "điểm du lịch" },
+                { word: "traditional", meaning: "truyền thống" },
+                { word: "useful", meaning: "hữu ích" },
+                { word: "well-known", meaning: "nổi tiếng" },
+                { word: "wire", meaning: "dây điện" },
+                { word: "worldwide", meaning: "trên toàn thế giới" },
+                { word: "wrap", meaning: "bọc, gói, quấn" }
+            ],
+            families: [
+                { root: "Community", nouns: [{val:"community"}, {val:"communist"}], verbs: [{val:"communize"}], adjs: [], advs: [] },
+                { root: "Environment", nouns: [{val:"environment"}, {val:"environmentalist"}], verbs: [], adjs: [{val:"environmental"}], advs: [] },
+                { root: "Equip", nouns: [{val:"equipment"}], verbs: [{val:"equip"}], adjs: [{val:"equipped"}], advs: [] },
+                { root: "Electric", nouns: [{val:"electrician"}, {val:"electricity"}, {val:"electronics"}, {val:"electrification"}], verbs: [{val:"electrify"}], adjs: [{val:"electric"}, {val:"electrical"}, {val:"electronic"}], advs: [] },
+                { root: "Danger", nouns: [{val:"danger"}], verbs: [], adjs: [{val:"dangerous"}], advs: [{val:"dangerously"}] },
+                { root: "Tradition", nouns: [{val:"tradition"}], verbs: [{val:"traditionalize"}], adjs: [{val:"traditional"}], advs: [{val:"traditionally"}] },
+                { root: "Art", nouns: [{val:"art"}, {val:"artist"}], verbs: [], adjs: [{val:"artistic"}], advs: [{val:"artistically"}] }
+            ]
+        },
+        "UNIT 2: CITY LIFE": {
+            vocab: [
+                { word: "affect", meaning: "ảnh hưởng" },
+                { word: "apartment", meaning: "căn hộ" },
+                { word: "arrange", meaning: "sắp xếp" },
+                { word: "arrival", meaning: "sự đến" },
+                { word: "attractive", meaning: "hấp dẫn" },
+                { word: "authority", meaning: "cơ quan quản lý" },
+                { word: "bustling", meaning: "hối hả, nhộn nhịp, náo nhiệt" },
+                { word: "centre", meaning: "trung tâm", alt: ["centre", "center"] },
+                { word: "coastal", meaning: "ven biển" },
+                { word: "concrete jungle", meaning: "rừng bê tông" },
+                { word: "congested", meaning: "tắc nghẽn (giao thông)" },
+                { word: "construction site", meaning: "công trường xây dựng" },
+                { word: "convenient", meaning: "thuận tiện" },
+                { word: "council", meaning: "hội đồng" },
+                { word: "crime rate", meaning: "tỷ lệ phạm tội" },
+                { word: "crowded", meaning: "đông đúc" },
+                { word: "downtown", meaning: "khu trung tâm thành phố" },
+                { word: "drawback", meaning: "hạn chế" },
+                { word: "dusty", meaning: "bụi bặm" },
+                { word: "entertainment", meaning: "giải trí" },
+                { word: "exhaust", meaning: "khí thải" },
+                { word: "facility", meaning: "cơ sở vật chất" },
+                { word: "flu", meaning: "bệnh cúm" },
+                { word: "frequently", meaning: "thường xuyên" },
+                { word: "gardening", meaning: "làm vườn" },
+                { word: "get around", meaning: "đi xung quanh (khu vực)" },
+                { word: "hygiene", meaning: "vệ sinh, vấn đề vệ sinh" },
+                { word: "immigrants", meaning: "người nhập cư", alt: ["immigrants", "immigrant"] },
+                { word: "itchy", meaning: "ngứa, gây ngứa" },
+                { word: "leftover", meaning: "thức ăn thừa" },
+                { word: "liveable", meaning: "(địa điểm) đáng sống", alt: ["liveable", "livable"] },
+                { word: "metro", meaning: "hệ thống tàu điện ngầm" },
+                { word: "narrow", meaning: "hẹp" },
+                { word: "occur", meaning: "xảy ra" },
+                { word: "pricey", meaning: "đắt đỏ" },
+                { word: "process", meaning: "xử lí" },
+                { word: "public amenities", meaning: "những tiện ích công cộng" },
+                { word: "railway", meaning: "đường sắt" },
+                { word: "rarely", meaning: "hiếm khi" },
+                { word: "reliable", meaning: "đáng tin cậy" },
+                { word: "runny nose", meaning: "chảy nước mũi" },
+                { word: "rush hour", meaning: "giờ cao điểm" },
+                { word: "sky train", meaning: "tàu điện trên không" },
+                { word: "smart card", meaning: "thẻ thông minh" },
+                { word: "sore throat", meaning: "đau họng" },
+                { word: "spicy food", meaning: "đồ ăn cay" },
+                { word: "stuck", meaning: "kẹt lại" },
+                { word: "suburb", meaning: "ngoại ô" },
+                { word: "traffic jam", meaning: "tắc đường" },
+                { word: "train system", meaning: "hệ thống tàu hỏa" },
+                { word: "tram", meaning: "xe điện" },
+                { word: "underground", meaning: "(hệ thống) tàu điện ngầm" },
+                { word: "unreliable", meaning: "không đáng tin cậy" }
+            ],
+            families: [
+                { root: "Attract", nouns: [{val:"attraction"}], verbs: [{val:"attract"}], adjs: [{val:"attractive"}], advs: [{val:"attractively"}] },
+                { root: "Pollute", nouns: [{val:"pollution"}, {val:"pollutant"}], verbs: [{val:"pollute"}], adjs: [{val:"polluted"}], advs: [] },
+                { root: "Comfort", nouns: [{val:"comfort"}], verbs: [{val:"comfort"}], adjs: [{val:"comfortable"}, {val:"uncomfortable"}], advs: [{val:"comfortably"}] },
+                { root: "Easy", nouns: [{val:"easiness"}, {val:"ease"}], verbs: [{val:"ease"}], adjs: [{val:"easy"}], advs: [{val:"easily"}] },
+                { root: "Convenient", nouns: [{val:"convenience"}], verbs: [], adjs: [{val:"convenient"}], advs: [{val:"conveniently"}] },
+                { root: "Act", nouns: [{val:"activity"}, {val:"action"}, {val:"actor"}, {val:"actress"}, {val:"activist"}], verbs: [{val:"act"}], adjs: [{val:"active"}], advs: [] },
+                { root: "Health", nouns: [{val:"health"}], verbs: [], adjs: [{val:"healthy"}, {val:"healthful"}], advs: [{val:"healthily"}] },
+                { root: "Office", nouns: [{val:"office"}, {val:"officer"}], verbs: [], adjs: [{val:"official"}], advs: [{val:"officially"}] },
+                { root: "Peace", nouns: [{val:"peace"}], verbs: [], adjs: [{val:"peaceful"}], advs: [{val:"peacefully"}] },
+                { root: "Safe", nouns: [{val:"safety"}], verbs: [], adjs: [{val:"safe"}], advs: [{val:"safely"}] }
+            ]
+        },
+        "UNIT 3: HEALTHY LIVING FOR TEENS": {
+            vocab: [
+                { word: "accomplish", meaning: "hoàn thành, đạt được" },
+                { word: "account", meaning: "tài khoản" },
+                { word: "additional", meaning: "thêm, thêm vào" },
+                { word: "anxiety", meaning: "nỗi lo, sự lo lắng" },
+                { word: "appointment", meaning: "cuộc hẹn" },
+                { word: "appropriately", meaning: "phù hợp, thích đáng" },
+                { word: "assignment", meaning: "nhiệm vụ, bài tập" },
+                { word: "burnt", meaning: "cháy" },
+                { word: "celebrity", meaning: "người nổi tiếng" },
+                { word: "communicate", meaning: "giao tiếp" },
+                { word: "conditional", meaning: "có điều kiện" },
+                { word: "connect", meaning: "kết nối" },
+                { word: "counsellor", meaning: "cố vấn, người tư vấn", alt: ["counsellor", "counselor"] },
+                { word: "deadline", meaning: "hạn cuối cùng" },
+                { word: "dealt", meaning: "xử lý" },
+                { word: "delay", meaning: "trì hoãn, chậm trễ" },
+                { word: "distraction", meaning: "điều làm sao lãng" },
+                { word: "divide", meaning: "chia" },
+                { word: "due date", meaning: "hạn chót" },
+                { word: "effectively", meaning: "hiệu quả" },
+                { word: "encouragement", meaning: "sự động viên" },
+                { word: "expected", meaning: "được dự kiến" },
+                { word: "fattening", meaning: "gây béo phì" },
+                { word: "fully alert", meaning: "hoàn toàn tỉnh táo" },
+                { word: "function", meaning: "chức năng" },
+                { word: "gain weight", meaning: "tăng cân" },
+                { word: "goal", meaning: "mục tiêu" },
+                { word: "healthy diet", meaning: "chế độ ăn uống lành mạnh" },
+                { word: "improve", meaning: "cải thiện" },
+                { word: "ingredient", meaning: "nguyên liệu" },
+                { word: "manage", meaning: "quản lý" },
+                { word: "mental", meaning: "(thuộc) tinh thần, trí óc" },
+                { word: "minimise", meaning: "giảm đến mức tối thiểu", alt: ["minimise", "minimize"] },
+                { word: "mood", meaning: "tâm trạng" },
+                { word: "necessity", meaning: "sự cần thiết" },
+                { word: "optimistic", meaning: "lạc quan" },
+                { word: "pardon", meaning: "xin lỗi" },
+                { word: "physical", meaning: "(thuộc) cơ thể, thân thể" },
+                { word: "pill", meaning: "viên thuốc" },
+                { word: "praise", meaning: "sự khen ngơi" },
+                { word: "priority", meaning: "sự ưu tiên" },
+                { word: "properly", meaning: "đúng cách" },
+                { word: "revise", meaning: "xem lại" },
+                { word: "schedule", meaning: "lịch trình" },
+                { word: "shoulder pains", meaning: "đau vai" },
+                { word: "situation", meaning: "tình hình" },
+                { word: "standard", meaning: "tiêu chuẩn" },
+                { word: "stressed out", meaning: "căng thẳng" },
+                { word: "submit", meaning: "nộp" },
+                { word: "suitable way", meaning: "cách phù hợp" },
+                { word: "typical", meaning: "điển hình" },
+                { word: "urgent", meaning: "khẩn cấp" },
+                { word: "well-balanced", meaning: "cân bằng, đúng mực" }
+            ],
+            families: [
+                { root: "Maintain", nouns: [{val:"maintainer"}, {val:"maintenance"}], verbs: [{val:"maintain"}], adjs: [{val:"maintainable"}], advs: [] },
+                { root: "Physics", nouns: [{val:"physics"}, {val:"physicist"}], verbs: [], adjs: [{val:"physical"}], advs: [{val:"physically"}] },
+                { root: "Different", nouns: [{val:"difference"}], verbs: [], adjs: [{val:"different"}], advs: [{val:"differently"}] },
+                { root: "Difficult", nouns: [{val:"difficulty"}], verbs: [], adjs: [{val:"difficult"}], advs: [{val:"difficultly"}] },
+                { root: "Describe", nouns: [{val:"describer"}, {val:"description"}], verbs: [{val:"describe"}], adjs: [{val:"descriptive"}], advs: [{val:"descriptively"}] },
+                { root: "Achieve", nouns: [{val:"achievement"}, {val:"achiever"}], verbs: [{val:"achieve"}], adjs: [{val:"achievable"}], advs: [] },
+                { root: "Assign", nouns: [{val:"assignment"}, {val:"assigner"}], verbs: [{val:"assign"}], adjs: [], advs: [] },
+                { root: "History", nouns: [{val:"history"}, {val:"historian"}], verbs: [], adjs: [{val:"historic"}, {val:"historical"}], advs: [{val:"historically"}] },
+                { root: "Effective", nouns: [{val:"effect"}, {val:"effectiveness"}], verbs: [{val:"effect"}], adjs: [{val:"effective"}], advs: [{val:"effectively"}] },
+                { root: "Manage", nouns: [{val:"management"}, {val:"manager"}, {val:"manageress"}], verbs: [{val:"manage"}], adjs: [], advs: [] },
+                { root: "Necessary", nouns: [{val:"necessity"}], verbs: [{val:"necessitate"}], adjs: [{val:"necessary"}], advs: [{val:"necessarily"}] },
+                { root: "Complete", nouns: [{val:"completeness"}, {val:"completion"}], verbs: [{val:"complete"}], adjs: [{val:"complete"}], advs: [{val:"completely"}] },
+                { root: "Important", nouns: [{val:"importance"}], verbs: [], adjs: [{val:"important"}], advs: [{val:"importantly"}] },
+                { root: "Attention", nouns: [{val:"attention"}, {val:"attentiveness"}], verbs: [{val:"attend"}], adjs: [{val:"attentive"}], advs: [{val:"attentively"}] }
+            ]
+        },
+        "UNIT 4: REMEMBERING THE PAST": {
+            vocab: [
+                { word: "ancient", meaning: "cổ đại, lâu đời" },
+                { word: "abroad", meaning: "ở nước ngoài" },
+                { word: "absolutely", meaning: "tuyệt đối" },
+                { word: "alive", meaning: "sống động" },
+                { word: "ancestor", meaning: "tổ tiên" },
+                { word: "ankle", meaning: "mắt cá chân" },
+                { word: "anniversary", meaning: "ngày kỉ niệm, lễ kỉ niệm" },
+                { word: "associated", meaning: "liên quan" },
+                { word: "barefoot", meaning: "chân trần" },
+                { word: "basic", meaning: "cơ bản" },
+                { word: "castle", meaning: "lâu đài" },
+                { word: "communal", meaning: "dùng chung, thuộc cộng đồng" },
+                { word: "complex", meaning: "khu phức hợp, quần thể" },
+                { word: "contribute", meaning: "đóng góp" },
+                { word: "cuisine", meaning: "ẩm thực" },
+                { word: "damage", meaning: "thiệt hại" },
+                { word: "decide", meaning: "quyết định" },
+                { word: "deep-rooted", meaning: "lâu đời, ăn sâu bén rễ" },
+                { word: "disaster", meaning: "thảm họa" },
+                { word: "discover", meaning: "khám phá" },
+                { word: "effort", meaning: "nỗ lực" },
+                { word: "emperor", meaning: "hoàng đế" },
+                { word: "face to face", meaning: "trực tiếp, trực diện" },
+                { word: "fish and chips", meaning: "món cá và khoai tây rán" },
+                { word: "folk song", meaning: "nhạc dân ca" },
+                { word: "found", meaning: "thành lập" },
+                { word: "generation", meaning: "thế hệ" },
+                { word: "heritage", meaning: "di sản" },
+                { word: "impossible", meaning: "không thể" },
+                { word: "invention", meaning: "sáng chế" },
+                { word: "local custom", meaning: "phong tục địa phương" },
+                { word: "lunar month", meaning: "tháng âm lịch" },
+                { word: "magnificent", meaning: "hùng vĩ" },
+                { word: "monument", meaning: "tượng đài" },
+                { word: "mountainous", meaning: "núi non" },
+                { word: "nightmare", meaning: "ác mộng" },
+                { word: "observe", meaning: "duy trì, tuân theo" },
+                { word: "occupied", meaning: "có người ở" },
+                { word: "occupy", meaning: "chiếm giữ" },
+                { word: "pride", meaning: "tự hào" },
+                { word: "promote", meaning: "thúc đẩy" },
+                { word: "rebuild", meaning: "xây dựng lại" },
+                { word: "recognise", meaning: "công nhận", alt: ["recognise", "recognize"] },
+                { word: "religious", meaning: "(thuộc) tôn giáo" },
+                { word: "royal", meaning: "hoàng gia" },
+                { word: "safeguard", meaning: "bảo vệ" },
+                { word: "seaside", meaning: "bờ biển" },
+                { word: "seat belt", meaning: "dây an toàn" },
+                { word: "significant", meaning: "đáng kể" },
+                { word: "slice of lemon", meaning: "lát chanh" },
+                { word: "spring roll", meaning: "nem cuốn" },
+                { word: "structure", meaning: "cấu trúc" },
+                { word: "takeaway", meaning: "đồ ăn bán sẵn mang về" },
+                { word: "tourism", meaning: "du lịch" },
+                { word: "vinegar", meaning: "giấm" },
+                { word: "windmill", meaning: "cối xay gió" },
+                { word: "workshop", meaning: "hội thảo" },
+                { word: "worship", meaning: "sự thờ cúng" }
+            ],
+            families: [
+                { root: "Nation", nouns: [{val:"nation"}, {val:"nationality"}, {val:"nationalist"}, {val:"nationalization"}], verbs: [{val:"nationalize"}], adjs: [{val:"national"}], advs: [{val:"nationally"}] },
+                { root: "Religion", nouns: [{val:"religion"}, {val:"religionism"}, {val:"religiosity"}, {val:"religiousness"}], verbs: [], adjs: [{val:"religious"}], advs: [{val:"religiously"}] },
+                { root: "Culture", nouns: [{val:"culture"}, {val:"cultured"}], verbs: [], adjs: [{val:"cultural"}], advs: [{val:"culturally"}] },
+                { root: "Damage", nouns: [{val:"damage"}, {val:"damaging"}], verbs: [{val:"damage"}], adjs: [{val:"damageable"}, {val:"damaging"}], advs: [] },
+                { root: "Protect", nouns: [{val:"protection"}, {val:"protector"}], verbs: [{val:"protect"}], adjs: [{val:"protective"}], advs: [] },
+                { root: "Mountain", nouns: [{val:"mountain"}, {val:"mountaineer"}, {val:"mountaineering"}], verbs: [], adjs: [{val:"mountainous"}], advs: [] },
+                { root: "Music", nouns: [{val:"music"}, {val:"musician"}], verbs: [], adjs: [{val:"musical"}], advs: [] },
+                { root: "Decide", nouns: [{val:"decision"}], verbs: [{val:"decide"}], adjs: [{val:"decisive"}], advs: [{val:"decisively"}] }
+            ]
+        },
+        "UNIT 5: OUR EXPERIENCES": {
+            vocab: [
+                { word: "actually", meaning: "thật sự" },
+                { word: "ankle", meaning: "mắt cá chân" },
+                { word: "army course", meaning: "khóa học quân sự" },
+                { word: "billiards", meaning: "bi-a" },
+                { word: "brilliant", meaning: "xuất chúng" },
+                { word: "bully", meaning: "bắt nạt" },
+                { word: "by mistake", meaning: "tình cờ" },
+                { word: "class monitor", meaning: "lớp trưởng" },
+                { word: "coral reef", meaning: "rạn san hô" },
+                { word: "deadline", meaning: "hạn chót" },
+                { word: "definitely", meaning: "hoàn toàn" },
+                { word: "distance", meaning: "khoảng cách" },
+                { word: "eco-tour", meaning: "chuyến du lịch sinh thái", alt: ["eco-tour", "ecotour"] },
+                { word: "ethnic", meaning: "thuộc dân tộc" },
+                { word: "exhilarating", meaning: "rất hào hứng" },
+                { word: "explore", meaning: "thám hiểm" },
+                { word: "facility", meaning: "cơ sở vật chất" },
+                { word: "flora and fauna", meaning: "động thực vật" },
+                { word: "gong", meaning: "cồng chiêng" },
+                { word: "grilled pork", meaning: "thịt lợn nướng" },
+                { word: "guess", meaning: "phỏng đoán" },
+                { word: "jeep", meaning: "xe jeep" },
+                { word: "local", meaning: "người dân địa phương" },
+                { word: "local speciality", meaning: "đặc sản địa phương", alt: ["local speciality", "local specialty"] },
+                { word: "magnificent", meaning: "tráng lệ, nguy nga" },
+                { word: "outskirts", meaning: "khu ngoại ô" },
+                { word: "peer", meaning: "người cùng địa vị" },
+                { word: "scenery", meaning: "phong cảnh" },
+                { word: "seabed", meaning: "đáy biển" },
+                { word: "site", meaning: "địa điểm" },
+                { word: "snorkelling", meaning: "lặn bằng ống thở", alt: ["snorkelling", "snorkeling"] },
+                { word: "soldier", meaning: "người lính" },
+                { word: "species", meaning: "chủng, loài" },
+                { word: "stream", meaning: "suối" },
+                { word: "submit", meaning: "nộp, đệ trình" },
+                { word: "suddenly", meaning: "đột nhiên, đột ngột" },
+                { word: "theme", meaning: "chủ đề" },
+                { word: "touching moment", meaning: "khoảnh khắc cảm động" },
+                { word: "training course", meaning: "khoá đào tạo" },
+                { word: "tribal dance", meaning: "điệu nhảy dân tộc" },
+                { word: "yacht", meaning: "du thuyền" },
+                { word: "youngster", meaning: "thanh niên" }
+            ],
+            families: [
+                { root: "Attend", nouns: [{val:"attendance"}, {val:"attendant"}, {val:"attention"}], verbs: [{val:"attend"}], adjs: [{val:"attentive"}], advs: [] },
+                { root: "Award", nouns: [{val:"award"}], verbs: [{val:"reward"}], adjs: [], advs: [] },
+                { root: "Communicate", nouns: [{val:"communication"}], verbs: [{val:"communicate"}], adjs: [{val:"communicative"}], advs: [] },
+                { root: "Embarrass", nouns: [{val:"embarrassment"}], verbs: [{val:"embarrass"}], adjs: [{val:"embarrassing"}, {val:"embarrassed"}], advs: [] },
+                { root: "Help", nouns: [{val:"helpfulness"}, {val:"helplessness"}], verbs: [{val:"help"}], adjs: [{val:"helpful"}, {val:"helpless"}], advs: [] },
+                { root: "Instruct", nouns: [{val:"instructor"}, {val:"instruction"}], verbs: [{val:"instruct"}], adjs: [], advs: [] },
+                { root: "Memory", nouns: [{val:"memory"}, {val:"memorial"}], verbs: [{val:"memorize"}], adjs: [{val:"memorial"}], advs: [] },
+                { root: "Please", nouns: [], verbs: [{val:"please"}], adjs: [{val:"pleased"}, {val:"pleasing"}, {val:"pleasant"}, {val:"unpleasant"}], advs: [] },
+                { root: "Present", nouns: [{val:"presentation"}, {val:"representative"}, {val:"representation"}], verbs: [{val:"present"}, {val:"represent"}], adjs: [{val:"present"}], advs: [] },
+                { root: "Respond", nouns: [{val:"response"}], verbs: [{val:"respond"}], adjs: [{val:"responsible"}, {val:"irresponsible"}], advs: [] },
+                { root: "Slip", nouns: [{val:"slippers"}], verbs: [{val:"slip"}], adjs: [{val:"slippery"}], advs: [] },
+                { root: "Special", nouns: [{val:"speciality"}, {val:"specialty"}, {val:"specialization"}], verbs: [{val:"specialize"}], adjs: [{val:"special"}], advs: [] }
+            ]
+        },
+        "UNIT 6: VIETNAMESE LIFESTYLE: THEN AND NOW": {
+            vocab: [
+                { word: "lifestyle", meaning: "lối sống" },
+                { word: "leisure games", meaning: "các trò tiêu khiển" },
+                { word: "electronic device", meaning: "thiết bị điện tử" },
+                { word: "traditional game", meaning: "trò chơi dân gian" },
+                { word: "hole", meaning: "cái hố" },
+                { word: "moreover", meaning: "hơn thế nữa" },
+                { word: "opportunity", meaning: "cơ hội" },
+                { word: "improve", meaning: "cải thiện" },
+                { word: "condition", meaning: "điều kiện" },
+                { word: "living standard", meaning: "tiêu chuẩn sống" },
+                { word: "entertainment", meaning: "sự giải trí" },
+                { word: "mention", meaning: "đề cập đến" },
+                { word: "necessary", meaning: "cần thiết" },
+                { word: "positive", meaning: "tích cực" },
+                { word: "negative", meaning: "tiêu cực" },
+                { word: "previous", meaning: "trước" },
+                { word: "text", meaning: "nhắn tin / bản văn" },
+                { word: "means of transport", meaning: "phương tiện giao thông" },
+                { word: "firecracker", meaning: "pháo" },
+                { word: "exactly", meaning: "chính xác" },
+                { word: "pursue", meaning: "theo đuổi" },
+                { word: "democratic", meaning: "dân chủ" },
+                { word: "extend", meaning: "cơi nới, mở rộng" },
+                { word: "family-oriented", meaning: "hướng về gia đình" },
+                { word: "extended family", meaning: "gia đình nhiều thế hệ" },
+                { word: "nuclear family", meaning: "gia đình hai thế hệ" },
+                { word: "hide-and-seek", meaning: "trò trốn tìm" },
+                { word: "tug of war", meaning: "trò kéo co" },
+                { word: "marble", meaning: "viên bi, đá hoa" },
+                { word: "conflict", meaning: "mâu thuẫn, xung đột" },
+                { word: "influence", meaning: "ảnh hưởng / sự ảnh hưởng" },
+                { word: "frequently", meaning: "thường xuyên" },
+                { word: "research", meaning: "nghiên cứu" },
+                { word: "professional training", meaning: "sự đào tạo chuyên nghiệp" },
+                { word: "costume", meaning: "trang phục" },
+                { word: "comfort", meaning: "sự an ủi, dỗ dành" },
+                { word: "trend", meaning: "xu hướng" },
+                { word: "aspect", meaning: "khía cạnh" },
+                { word: "oil lamp", meaning: "đèn dầu" },
+                { word: "laboratory", meaning: "phòng thí nghiệm", alt: ["laboratory", "lab"] },
+                { word: "rare", meaning: "hiếm khi, hầu như không" },
+                { word: "require", meaning: "yêu cầu" },
+                { word: "main", meaning: "chính" },
+                { word: "northern", meaning: "(thuộc) hướng Bắc" },
+                { word: "type", meaning: "đánh máy / kiểu, loại" },
+                { word: "respect", meaning: "tôn trọng / sự tôn trọng" },
+                { word: "source", meaning: "nguồn" },
+                { word: "popularity", meaning: "tính phổ biến" },
+                { word: "ahead", meaning: "tiến xa hơn" },
+                { word: "generation gap", meaning: "khoảng cách thế hệ" },
+                { word: "family value", meaning: "giá trị gia đình" },
+                { word: "alive", meaning: "còn sống" },
+                { word: "privacy", meaning: "sự riêng tư" },
+                { word: "conversation", meaning: "cuộc hội thoại" },
+                { word: "right", meaning: "đúng / quyền" },
+                { word: "volume", meaning: "âm lượng, thể tích" },
+                { word: "exhibition", meaning: "cuộc triển lãm" },
+                { word: "farming tool", meaning: "dụng cụ nông nghiệp" },
+                { word: "sunset", meaning: "hoàng hôn" },
+                { word: "sunrise", meaning: "bình minh" },
+                { word: "monument", meaning: "đài tưởng niệm" },
+                { word: "flood", meaning: "ngập lụt / lũ lụt" }
+            ],
+            families: [
+                { root: "Apply", nouns: [{val:"application"}, {val:"applicant"}], verbs: [{val:"apply"}], adjs: [], advs: [] },
+                { root: "Depend", nouns: [{val:"dependence"}, {val:"independence"}], verbs: [{val:"depend"}], adjs: [{val:"dependent"}, {val:"independent"}], advs: [] },
+                { root: "Describe", nouns: [{val:"description"}], verbs: [{val:"describe"}], adjs: [], advs: [] },
+                { root: "Free", nouns: [{val:"freedom"}], verbs: [], adjs: [{val:"free"}], advs: [] },
+                { root: "Generate", nouns: [{val:"generation"}, {val:"generator"}], verbs: [{val:"generate"}], adjs: [], advs: [] },
+                { root: "History", nouns: [{val:"history"}, {val:"historian"}], verbs: [], adjs: [{val:"historic"}, {val:"historical"}], advs: [] },
+                { root: "Inform", nouns: [{val:"information"}, {val:"informant"}], verbs: [{val:"inform"}], adjs: [{val:"informative"}], advs: [] },
+                { root: "Memory", nouns: [{val:"memory"}, {val:"memorial"}], verbs: [{val:"memorise"}, {val:"memorize"}], adjs: [{val:"memorial"}], advs: [] },
+                { root: "Person", nouns: [{val:"person"}, {val:"personnel"}, {val:"personality"}], verbs: [], adjs: [{val:"personal"}, {val:"impersonal"}], advs: [] },
+                { root: "Produce", nouns: [{val:"production"}, {val:"producer"}, {val:"product"}], verbs: [{val:"produce"}], adjs: [{val:"productive"}], advs: [] },
+                { root: "Relate", nouns: [{val:"relation"}, {val:"relationship"}, {val:"relative"}], verbs: [{val:"relate"}], adjs: [{val:"relative"}], advs: [{val:"relatively"}] },
+                { root: "Social", nouns: [{val:"socialisation"}, {val:"socialization"}], verbs: [{val:"socialise"}, {val:"socialize"}], adjs: [{val:"social"}, {val:"sociable"}], advs: [] },
+                { root: "Value", nouns: [{val:"value"}], verbs: [{val:"value"}], adjs: [{val:"valuable"}, {val:"invaluable"}], advs: [] },
+                { root: "Vary", nouns: [{val:"variety"}, {val:"variant"}], verbs: [{val:"vary"}], adjs: [{val:"various"}, {val:"variant"}], advs: [] }
+            ]
         }
-        inProgress = true;
-        $('unit-screen').style.display = 'none';
-        $('step-nav').style.display = $('quiz-nav-bar').style.display = 'flex';
+    };
+
+    let currentUnitName = "";
+    let studentName = "";
+    let activeVocabList = [];
+    let activeFamilies = [];
+    let currentT1 = [], currentT2 = [], currentT3Slots = [];
+    let scoreT1 = 0, scoreT2 = 0, scoreT3 = 0;
+    let currentStep = 1;
+    let isTestInProgress = false;
+
+    // Các phần tử điều hướng và Modal
+    const quizNavBar = document.getElementById('quiz-nav-bar');
+    const btnBackHome = document.getElementById('btn-back-home');
+    const btnBackPrev = document.getElementById('btn-back-prev');
+    const confirmModal = document.getElementById('confirmModal');
+    const btnCancelExit = document.getElementById('btnCancelExit');
+    const btnConfirmExit = document.getElementById('btnConfirmExit');
+
+    function shuffle(arr) {
+        return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function normalize(str) {
+        if (!str) return '';
+        return str.trim().toLowerCase().replace(/[\s\-_/()]+/g, '');
+    }
+
+    // Thiết lập sự kiện điều hướng
+    btnBackHome.addEventListener('click', () => {
+        if (isTestInProgress) {
+            confirmModal.style.display = 'flex';
+        } else {
+            returnToUnitSelect();
+        }
+    });
+
+    btnCancelExit.addEventListener('click', () => {
+        confirmModal.style.display = 'none';
+    });
+
+    btnConfirmExit.addEventListener('click', () => {
+        confirmModal.style.display = 'none';
+        returnToUnitSelect();
+    });
+
+    btnBackPrev.addEventListener('click', () => {
+        if (currentStep > 1) {
+            goToTask(currentStep - 1);
+        }
+    });
+
+    function updateNavActionButtons() {
+        btnBackPrev.disabled = (currentStep <= 1);
+    }
+
+    function startUnit(unitName) {
+        const nameInput = document.getElementById('student-name').value.trim();
+        studentName = nameInput || "Anonymous Student";
+        currentUnitName = unitName;
+
+        if (unitName === 'ALL UNITS') {
+            activeVocabList = [];
+            activeFamilies = [];
+            Object.keys(unitsDatabase).forEach(key => {
+                activeVocabList.push(...unitsDatabase[key].vocab);
+                activeFamilies.push(...unitsDatabase[key].families);
+            });
+        } else {
+            activeVocabList = unitsDatabase[unitName].vocab;
+            activeFamilies = unitsDatabase[unitName].families;
+        }
+
+        isTestInProgress = true;
+        document.getElementById('unit-screen').style.display = 'none';
+        document.getElementById('step-nav').style.display = 'flex';
+        quizNavBar.style.display = 'flex';
         initQuiz();
     }
 
     function returnToUnitSelect() {
-        inProgress = false;
-        $('final-summary').style.display = $('step-nav').style.display = $('quiz-nav-bar').style.display = 'none';
+        isTestInProgress = false;
+        document.getElementById('final-summary').style.display = 'none';
+        document.getElementById('step-nav').style.display = 'none';
+        quizNavBar.style.display = 'none';
         document.querySelectorAll('.task-card').forEach(c => c.classList.remove('active'));
-        $('unit-screen').style.display = 'block';
+        document.getElementById('unit-screen').style.display = 'block';
     }
 
     function initQuiz() {
-        s1 = s2 = s3 = 0;
+        scoreT1 = 0; scoreT2 = 0; scoreT3 = 0;
+        document.getElementById('final-summary').style.display = 'none';
         goToTask(1);
-        ['t1','t2','t3'].forEach(p => { $(`${p}-submit-btn`).style.display='block'; $(`${p}-submit-btn`).disabled=true; $(`${p}-banner`).style.display='none'; });
-        
-        curT1 = shuffle(activeVocab).slice(0, 10);
-        curT2 = shuffle(activeVocab).slice(0, 10).map(item => {
-            const wrong = shuffle(activeVocab.filter(v => v.word !== item.word)).slice(0, 3).map(v => v.meaning);
-            const opts = shuffle([item.meaning, ...wrong]);
-            return { word: item.word, opts, ans: item.meaning };
+
+        ['t1', 't2', 't3'].forEach(prefix => {
+            const btn = document.getElementById(`${prefix}-submit-btn`);
+            btn.style.display = 'block';
+            btn.disabled = true;
+
+            const warning = document.getElementById(`${prefix}-warning`);
+            if (warning) {
+                warning.style.display = 'block';
+                warning.textContent = "Please answer all questions before submitting";
+            }
+
+            const nextBtn = document.getElementById(`${prefix}-next-btn`);
+            if (nextBtn) nextBtn.style.display = 'none';
+
+            const banner = document.getElementById(`${prefix}-banner`);
+            banner.style.display = 'none';
+            banner.textContent = '';
         });
 
-        $('t1-desc').textContent = `Type English words for ${curT1.length} meanings`;
-        $('t2-desc').textContent = `Select meaning for ${curT2.length} words`;
-        
-        // Render Task 1
-        $('t1-container').innerHTML = curT1.map((item, i) => `
-            <div class="question-item">
-                <div style="font-weight:700;margin-bottom:8px;">Q${i+1}. Meaning: <strong style="color:#ff4757">${item.meaning}</strong></div>
-                <input type="text" class="text-input" id="t1_${i}" oninput="chk1()">
-                <div class="feedback" id="fb1_${i}"></div>
-            </div>`).join('');
+        document.getElementById('nav-1').className = 'step-item active';
+        document.getElementById('nav-2').className = 'step-item';
+        document.getElementById('nav-3').className = 'step-item';
 
-        // Render Task 2
-        $('t2-container').innerHTML = curT2.map((item, i) => `
-            <div class="question-item">
-                <div style="font-weight:700;margin-bottom:8px;">Q${i+1}. Word: <strong style="color:#ff4757">${item.word}</strong></div>
-                <div class="options-grid">${item.opts.map((o, oi) => `<label class="option-label"><input type="radio" name="q2_${i}" value="${o}" onchange="chk2()"> ${o}</label>`).join('')}</div>
-                <div class="feedback" id="fb2_${i}"></div>
-            </div>`).join('');
+        const shuffled = shuffle(activeVocabList);
+        const t1Count = Math.min(10, shuffled.length);
+        currentT1 = shuffled.slice(0, t1Count);
 
+        let remainingForT2 = shuffled.slice(t1Count);
+        if (remainingForT2.length < 10) {
+            remainingForT2 = shuffle(activeVocabList);
+        }
+        const t2Count = Math.min(10, remainingForT2.length);
+        currentT2 = remainingForT2.slice(0, t2Count).map(item => {
+            const wrongPool = activeVocabList.filter(v => v.word !== item.word);
+            const wrongOpts = shuffle(wrongPool)
+                .slice(0, 3)
+                .map(v => v.meaning);
+            const options = shuffle([item.meaning, ...wrongOpts]);
+            return {
+                word: item.word,
+                options: options,
+                correctIdx: options.indexOf(item.meaning),
+                correctText: item.meaning
+            };
+        });
+
+        document.getElementById('t1-desc').textContent = `Type the correct English words for the ${currentT1.length} Vietnamese meanings below`;
+        document.getElementById('t2-desc').textContent = `Select the correct Vietnamese meaning for each of the ${currentT2.length} English words`;
+
+        renderTask1();
+        renderTask2();
         setupTask3();
     }
 
-    function chk1() { $('t1-submit-btn').disabled = curT1.some((_, i) => !$(`t1_${i}`).value.trim()); }
-    function chk2() { $('t2-submit-btn').disabled = curT2.some((_, i) => !document.querySelector(`input[name="q2_${i}"]:checked`)); }
-
-    function gradeTask1() {
-        s1 = 0;
-        curT1.forEach((item, i) => {
-            const inp = $(`t1_${i}`), fb = $(`fb1_${i}`), ok = norm(inp.value) === norm(item.word);
-            inp.disabled = true;
-            if (ok) { s1++; inp.className = 'text-input input-correct'; fb.textContent = '✓ Correct'; fb.className = 'feedback fb-correct'; }
-            else { inp.className = 'text-input input-wrong'; fb.textContent = `✗ ${item.word}`; fb.className = 'feedback fb-wrong'; }
+    // TASK 1: Input English Word
+    function renderTask1() {
+        const container = document.getElementById('t1-container');
+        container.innerHTML = '';
+        currentT1.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.innerHTML = `
+                <div class="question-label">Question ${idx + 1}. Meaning: <strong>${item.meaning}</strong></div>
+                <input type="text" class="text-input" id="t1_in_${idx}" placeholder="Type English word..." oninput="checkCompletionTask1()">
+                <div class="feedback" id="t1_fb_${idx}"></div>
+            `;
+            container.appendChild(div);
         });
-        $('t1-banner').style.display = 'block';
-        $('t1-banner').textContent = `Score: ${s1}/${curT1.length}`;
-        $('t1-submit-btn').style.display = 'none';
-        $('t1-next-btn').style.display = 'block';
+        checkCompletionTask1();
     }
 
-    function gradeTask2() {
-        s2 = 0;
-        curT2.forEach((item, i) => {
-            const sel = document.querySelector(`input[name="q2_${i}"]:checked`), fb = $(`fb2_${i}`);
-            document.querySelectorAll(`input[name="q2_${i}"]`).forEach(r => r.disabled = true);
-            if (sel && sel.value === item.ans) { s2++; fb.textContent = '✓ Correct'; fb.className = 'feedback fb-correct'; }
-            else { fb.textContent = `✗ ${item.ans}`; fb.className = 'feedback fb-wrong'; }
-        });
-        $('t2-banner').style.display = 'block';
-        $('t2-banner').textContent = `Score: ${s2}/${curT2.length}`;
-        $('t2-submit-btn').style.display = 'none';
-        $('t2-next-btn').style.display = 'block';
-    }
-
-    function setupTask3() {
-        let all = [];
-        activeFam.forEach((f, fi) => ['nouns','verbs','adjs','advs'].forEach(t => (f[t]||[]).forEach((w, wi) => all.push({fi, t, wi, val: w.val}))));
-        curT3Slots = shuffle(all).slice(0, 10);
-        $('t3-container').innerHTML = activeFam.map((fam, fi) => `
-            <tr>
-                <td><strong>${fam.root}</strong></td>
-                ${['nouns','verbs','adjs','advs'].map(type => `
-                    <td>${(fam[type]||[]).map((w, wi) => {
-                        const isB = curT3Slots.some(s => s.fi === fi && s.t === type && s.wi === wi);
-                        return isB ? `<input type="text" class="table-input" id="t3_${fi}_${type}_${wi}" oninput="chk3()"><div class="feedback" id="fb3_${fi}_${type}_${wi}"></div>`
-                                   : `<input type="text" class="table-input" value="${w.val}" disabled>`;
-                    }).join('') || '—'}</td>
-                `).join('')}
-            </tr>`).join('');
-    }
-
-    function chk3() { $('t3-submit-btn').disabled = curT3Slots.some(s => !$(`t3_${s.fi}_${s.t}_${s.wi}`)?.value.trim()); }
-
-    function gradeTask3() {
-        s3 = 0;
-        curT3Slots.forEach(s => {
-            const inp = $(`t3_${s.fi}_${s.t}_${s.wi}`), fb = $(`fb3_${s.fi}_${s.t}_${s.wi}`);
-            inp.disabled = true;
-            if (norm(inp.value) === norm(s.val)) { s3++; inp.className = 'table-input input-correct'; fb.textContent = '✓'; fb.className = 'feedback fb-correct'; }
-            else { inp.className = 'table-input input-wrong'; fb.textContent = s.val; fb.className = 'feedback fb-wrong'; }
-        });
-        $('t3-banner').style.display = 'block';
-        $('t3-banner').textContent = `Score: ${s3}/${curT3Slots.length}`;
-        $('t3-submit-btn').style.display = 'none';
-        inProgress = false;
-        showSummary();
-    }
-
-    function showSummary() {
-        const total = s1 + s2 + s3, max = curT1.length + curT2.length + curT3Slots.length;
-        $('final-unit-name').textContent = `${studentName} | ${currentUnit}`;
-        $('final-s1').textContent = `${s1}/${curT1.length}`;
-        $('final-s2').textContent = `${s2}/${curT2.length}`;
-        $('final-s3').textContent = `${s3}/${curT3Slots.length}`;
-        $('final-total').textContent = `${total}/${max}`;
-        $('final-summary').style.display = 'block';
-        $('final-summary').scrollIntoView({ behavior: 'smooth' });
-
-        if (db) {
-            const d = new Date();
-            db.ref('leaderboard').push({
-                name: studentName,
-                time: `${d.getHours()}:${d.getMinutes()} - ${d.getDate()}/${d.getMonth()+1}`,
-                topic: currentUnit.replace('UNIT ', 'U'),
-                p1: `${s1}/${curT1.length}`, p2: `${s2}/${curT2.length}`, p3: `${s3}/${curT3Slots.length}`,
-                total: `${total}/${max}`, timestamp: Date.now()
-            });
+    function checkCompletionTask1() {
+        let filledCount = 0;
+        const total = currentT1.length;
+        for (let i = 0; i < total; i++) {
+            const el = document.getElementById(`t1_in_${i}`);
+            if (el && el.value.trim() !== '') filledCount++;
+        }
+        const btn = document.getElementById('t1-submit-btn');
+        const warning = document.getElementById('t1-warning');
+        if (filledCount === total && total > 0) {
+            btn.disabled = false;
+            warning.style.display = 'none';
+        } else {
+            btn.disabled = true;
+            warning.style.display = 'block';
+            warning.textContent = `Completed ${filledCount}/${total} questions. Fill all to submit.`;
         }
     }
 
-    function initLeaderboard() {
-        db.ref('leaderboard').orderByChild('timestamp').limitToLast(20).on('value', snap => {
-            let rows = '';
-            const data = [];
-            snap.forEach(c => data.push(c.val()));
-            data.reverse().forEach(r => {
-                rows += `<tr><td><strong>${r.name}</strong></td><td>${r.time}</td><td>${r.topic}</td><td>${r.p1}</td><td>${r.p2}</td><td>${r.p3}</td><td style="color:#ff4757;font-weight:700;">${r.total}</td></tr>`;
+    function gradeTask1() {
+        scoreT1 = 0;
+        const total = currentT1.length;
+        currentT1.forEach((item, idx) => {
+            const input = document.getElementById(`t1_in_${idx}`);
+            const fb = document.getElementById(`t1_fb_${idx}`);
+            const userVal = normalize(input.value);
+            const altList = item.alt ? item.alt : [item.word];
+            const isMatch = altList.some(ans => normalize(ans) === userVal);
+
+            input.disabled = true;
+            if (isMatch && userVal !== '') {
+                scoreT1++;
+                input.className = 'text-input input-correct';
+                fb.textContent = '✓ Correct';
+                fb.className = 'feedback fb-correct';
+            } else {
+                input.className = 'text-input input-wrong';
+                fb.textContent = `✗ Correct answer: ${item.word}`;
+                fb.className = 'feedback fb-wrong';
+            }
+        });
+
+        const banner = document.getElementById('t1-banner');
+        banner.style.display = 'block';
+        banner.textContent = `Part 1 Score: ${scoreT1}/${total} correct`;
+
+        document.getElementById('t1-submit-btn').style.display = 'none';
+        document.getElementById('t1-next-btn').style.display = 'block';
+        document.getElementById('nav-1').className = 'step-item done';
+    }
+
+    // TASK 2: Multiple Choice
+    function renderTask2() {
+        const container = document.getElementById('t2-container');
+        container.innerHTML = '';
+        currentT2.forEach((item, idx) => {
+            let optsHtml = '';
+            item.options.forEach((opt, optIdx) => {
+                optsHtml += `
+                    <label class="option-label" id="t2_lbl_${idx}_${optIdx}">
+                        <input type="radio" name="t2_q_${idx}" value="${optIdx}" onchange="checkCompletionTask2()">
+                        <span>${opt}</span>
+                    </label>
+                `;
             });
-            $('home-history-tbody').innerHTML = $('summary-history-tbody').innerHTML = rows || '<tr><td colspan="7">No records yet.</td></tr>';
-            $('home-sync-status').textContent = '✓ Database connected';
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.innerHTML = `
+                <div class="question-label">Question ${idx + 1}. Word: <strong>${item.word}</strong></div>
+                <div class="options-grid">${optsHtml}</div>
+                <div class="feedback" id="t2_fb_${idx}"></div>
+            `;
+            container.appendChild(div);
+        });
+        checkCompletionTask2();
+    }
+
+    function checkCompletionTask2() {
+        let selectedCount = 0;
+        const total = currentT2.length;
+        for (let i = 0; i < total; i++) {
+            if (document.querySelector(`input[name="t2_q_${i}"]:checked`)) {
+                selectedCount++;
+            }
+        }
+        const btn = document.getElementById('t2-submit-btn');
+        const warning = document.getElementById('t2-warning');
+        if (selectedCount === total && total > 0) {
+            btn.disabled = false;
+            warning.style.display = 'none';
+        } else {
+            btn.disabled = true;
+            warning.style.display = 'block';
+            warning.textContent = `Completed ${selectedCount}/${total} questions. Select all to submit.`;
+        }
+    }
+
+    function gradeTask2() {
+        scoreT2 = 0;
+        const total = currentT2.length;
+        currentT2.forEach((item, idx) => {
+            const selected = document.querySelector(`input[name="t2_q_${idx}"]:checked`);
+            const fb = document.getElementById(`t2_fb_${idx}`);
+
+            document.querySelectorAll(`input[name="t2_q_${idx}"]`).forEach(r => r.disabled = true);
+
+            if (selected && parseInt(selected.value) === item.correctIdx) {
+                scoreT2++;
+                fb.textContent = '✓ Correct';
+                fb.className = 'feedback fb-correct';
+            } else {
+                fb.textContent = `✗ Correct answer: ${item.correctText}`;
+                fb.className = 'feedback fb-wrong';
+            }
+        });
+
+        const banner = document.getElementById('t2-banner');
+        banner.style.display = 'block';
+        banner.textContent = `Part 2 Score: ${scoreT2}/${total} correct`;
+
+        document.getElementById('t2-submit-btn').style.display = 'none';
+        document.getElementById('t2-next-btn').style.display = 'block';
+        document.getElementById('nav-2').className = 'step-item done';
+    }
+
+    // TASK 3: Word Form
+    function setupTask3() {
+        const familiesToUse = shuffle(activeFamilies);
+        let allWords = [];
+
+        familiesToUse.forEach((fam, famIdx) => {
+            ['nouns', 'verbs', 'adjs', 'advs'].forEach(type => {
+                if (fam[type]) {
+                    fam[type].forEach((w, wordIdx) => {
+                        allWords.push({ famIdx, type, wordIdx, val: w.val });
+                    });
+                }
+            });
+        });
+
+        const slotCount = Math.min(10, allWords.length);
+        currentT3Slots = shuffle(allWords).slice(0, slotCount);
+
+        const tbody = document.getElementById('t3-container');
+        tbody.innerHTML = '';
+
+        familiesToUse.forEach((fam, fIdx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${fam.root}</strong></td>
+                <td>${renderCellGroup(fam.nouns, fIdx, 'nouns', currentT3Slots)}</td>
+                <td>${renderCellGroup(fam.verbs, fIdx, 'verbs', currentT3Slots)}</td>
+                <td>${renderCellGroup(fam.adjs, fIdx, 'adjs', currentT3Slots)}</td>
+                <td>${renderCellGroup(fam.advs, fIdx, 'advs', currentT3Slots)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('t3-desc').textContent = `Fill in the ${currentT3Slots.length} missing word forms in the chart`;
+        checkCompletionTask3();
+    }
+
+    function renderCellGroup(wordList, famIdx, type, blankSlots) {
+        if (!wordList || wordList.length === 0) {
+            return '<span style="color:#dcdde1;">—</span>';
+        }
+        return wordList.map((item, wIdx) => {
+            const isBlank = blankSlots.some(s => s.famIdx === famIdx && s.type === type && s.wordIdx === wIdx);
+            if (isBlank) {
+                return `
+                    <div class="cell-item">
+                        <input type="text" class="table-input" id="t3_in_${famIdx}_${type}_${wIdx}" placeholder="..." oninput="checkCompletionTask3()">
+                        <div class="feedback" id="t3_fb_${famIdx}_${type}_${wIdx}"></div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="cell-item">
+                        <input type="text" class="table-input" value="${item.val}" disabled>
+                    </div>
+                `;
+            }
+        }).join('');
+    }
+
+    function checkCompletionTask3() {
+        let filledCount = 0;
+        const total = currentT3Slots.length;
+        currentT3Slots.forEach(slot => {
+            const input = document.getElementById(`t3_in_${slot.famIdx}_${slot.type}_${slot.wordIdx}`);
+            if (input && input.value.trim() !== '') filledCount++;
+        });
+
+        const btn = document.getElementById('t3-submit-btn');
+        const warning = document.getElementById('t3-warning');
+        if (filledCount === total && total > 0) {
+            btn.disabled = false;
+            warning.style.display = 'none';
+        } else {
+            btn.disabled = true;
+            warning.style.display = 'block';
+            warning.textContent = `Completed ${filledCount}/${total} blanks. Fill all to submit.`;
+        }
+    }
+
+    function gradeTask3() {
+        scoreT3 = 0;
+        const total = currentT3Slots.length;
+        currentT3Slots.forEach(slot => {
+            const input = document.getElementById(`t3_in_${slot.famIdx}_${slot.type}_${slot.wordIdx}`);
+            const fb = document.getElementById(`t3_fb_${slot.famIdx}_${slot.type}_${slot.wordIdx}`);
+            const userVal = normalize(input ? input.value : '');
+            const correctVal = normalize(slot.val);
+
+            if (input) input.disabled = true;
+            if (userVal === correctVal && userVal !== '') {
+                scoreT3++;
+                if (input) input.className = 'table-input input-correct';
+                if (fb) {
+                    fb.textContent = '✓';
+                    fb.className = 'feedback fb-correct';
+                }
+            } else {
+                if (input) input.className = 'table-input input-wrong';
+                if (fb) {
+                    fb.textContent = slot.val;
+                    fb.className = 'feedback fb-wrong';
+                }
+            }
+        });
+
+        const banner = document.getElementById('t3-banner');
+        banner.style.display = 'block';
+        banner.textContent = `Part 3 Score: ${scoreT3}/${total} correct`;
+
+        document.getElementById('t3-submit-btn').style.display = 'none';
+        document.getElementById('nav-3').className = 'step-item done';
+
+        isTestInProgress = false;
+        saveAndShowFinalSummary();
+    }
+
+    // Gửi điểm lên Firebase Realtime Database
+    function saveAndShowFinalSummary() {
+        const totalMax = currentT1.length + currentT2.length + currentT3Slots.length;
+        const totalScore = scoreT1 + scoreT2 + scoreT3;
+        const now = new Date();
+        const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')} - ${now.getDate()}/${now.getMonth() + 1}`;
+
+        const summary = document.getElementById('final-summary');
+        document.getElementById('final-unit-name').textContent = `Student: ${studentName} | Topic: ${currentUnitName}`;
+        document.getElementById('final-s1').textContent = `${scoreT1}/${currentT1.length}`;
+        document.getElementById('final-s2').textContent = `${scoreT2}/${currentT2.length}`;
+        document.getElementById('final-s3').textContent = `${scoreT3}/${currentT3Slots.length}`;
+        document.getElementById('final-total').textContent = `${totalScore}/${totalMax}`;
+
+        summary.style.display = 'block';
+        summary.scrollIntoView({ behavior: 'smooth' });
+
+        const syncStatus = document.getElementById('summary-sync-status');
+
+        if (!database) {
+            syncStatus.textContent = "⚠️ Firebase is not connected.";
+            return;
+        }
+
+        syncStatus.textContent = "Saving your score to Firebase...";
+
+        const record = {
+            name: studentName,
+            time: timeString,
+            topic: currentUnitName.replace('UNIT ', 'U'),
+            p1: `${scoreT1}/${currentT1.length}`,
+            p2: `${scoreT2}/${currentT2.length}`,
+            p3: `${scoreT3}/${currentT3Slots.length}`,
+            total: `${totalScore}/${totalMax}`,
+            timestamp: Date.now()
+        };
+
+        database.ref('leaderboard').push(record)
+            .then(() => {
+                syncStatus.textContent = "✓ Score saved! Live leaderboard synced.";
+            })
+            .catch(err => {
+                syncStatus.textContent = "Error saving score to Firebase.";
+                console.error(err);
+            });
+    }
+
+    // Lắng nghe dữ liệu real-time từ Firebase
+    function initRealtimeLeaderboard() {
+        const homeTbody = document.getElementById('home-history-tbody');
+        const summaryTbody = document.getElementById('summary-history-tbody');
+        const homeSync = document.getElementById('home-sync-status');
+        const summarySync = document.getElementById('summary-sync-status');
+
+        database.ref('leaderboard').orderByChild('timestamp').limitToLast(30).on('value', snapshot => {
+            const data = [];
+            snapshot.forEach(child => {
+                data.push(child.val());
+            });
+
+            if (data.length === 0) {
+                const emptyRow = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No records yet. Be the first to play!</td></tr>`;
+                if (homeTbody) homeTbody.innerHTML = emptyRow;
+                if (summaryTbody) summaryTbody.innerHTML = emptyRow;
+                if (homeSync) homeSync.textContent = "✓ Database ready";
+                return;
+            }
+
+            data.reverse();
+            let rowsHtml = '';
+            data.forEach(rec => {
+                rowsHtml += `
+                    <tr>
+                        <td><strong>${rec.name || 'Anonymous'}</strong></td>
+                        <td>${rec.time}</td>
+                        <td><strong>${rec.topic}</strong></td>
+                        <td>${rec.p1}</td>
+                        <td>${rec.p2}</td>
+                        <td>${rec.p3}</td>
+                        <td><strong style="color:#ff4757;">${rec.total}</strong></td>
+                    </tr>
+                `;
+            });
+
+            if (homeTbody) homeTbody.innerHTML = rowsHtml;
+            if (summaryTbody) summaryTbody.innerHTML = rowsHtml;
+            if (homeSync) homeSync.textContent = "✓ Live leaderboard updated!";
+            if (summarySync) summarySync.textContent = "✓ Live leaderboard updated!";
         });
     }
 
-    function goToTask(step) {
-        curStep = step;
+    function goToTask(stepNum) {
+        currentStep = stepNum;
         document.querySelectorAll('.task-card').forEach(c => c.classList.remove('active'));
-        $(`task${step}-card`).classList.add('active');
-        document.querySelectorAll('.step-item').forEach((item, idx) => item.className = `step-item ${idx+1 === step ? 'active' : ''}`);
-        $('btn-back-prev').disabled = (step <= 1);
+        document.getElementById(`task${stepNum}-card`).classList.add('active');
+
+        document.querySelectorAll('.step-item').forEach((item, idx) => {
+            if (idx + 1 === stepNum) item.classList.add('active');
+            else item.classList.remove('active');
+        });
+
+        updateNavActionButtons();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 </script>
+
 </body>
 </html>
