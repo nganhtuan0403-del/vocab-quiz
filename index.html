@@ -537,7 +537,7 @@
 
         /* Leaderboard Section */
         .history-section {
-            margin-top: 24px;
+            margin-top: 28px;
             text-align: left;
         }
 
@@ -607,6 +607,30 @@
             </div>
             <div class="unit-card unit-card-sub gold" onclick="startUnit('UNIT 2: CITY LIFE')">
                 <h3>UNIT 2: CITY LIFE</h3>
+            </div>
+        </div>
+
+        <!-- BẢNG ĐIỂM NGAY TRANG ĐẦU TIÊN -->
+        <div class="history-section">
+            <div class="history-title">
+                <span>🏆 Live Class Leaderboard</span>
+            </div>
+            <div class="sync-status" id="home-sync-status">Connecting to live database...</div>
+            <div class="table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Time</th>
+                            <th>Topic</th>
+                            <th>P1</th>
+                            <th>P2</th>
+                            <th>P3</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="home-history-tbody"></tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -699,12 +723,11 @@
             </div>
         </div>
 
-        <!-- LIVE FIREBASE LEADERBOARD -->
         <div class="history-section">
             <div class="history-title">
                 <span>🏆 Live Class Leaderboard</span>
             </div>
-            <div class="sync-status" id="sync-status">Connected to Firebase Realtime Database</div>
+            <div class="sync-status" id="summary-sync-status">Live results synced</div>
             <div class="table-wrap">
                 <table class="history-table">
                     <thead>
@@ -718,7 +741,7 @@
                             <th>Total</th>
                         </tr>
                     </thead>
-                    <tbody id="history-tbody"></tbody>
+                    <tbody id="summary-history-tbody"></tbody>
                 </table>
             </div>
         </div>
@@ -1062,7 +1085,7 @@
         document.getElementById('nav-2').className = 'step-item done';
     }
 
-    // TASK 3: Word Form (ĐÃ ĐẢO NGẪU NHIÊN THỨ TỰ CÁC HÀNG)
+    // TASK 3: Word Form
     function setupTask3() {
         const shuffledFamilies = shuffle(wordFamilies);
         let allWords = [];
@@ -1181,7 +1204,7 @@
         summary.style.display = 'block';
         summary.scrollIntoView({ behavior: 'smooth' });
 
-        const syncStatus = document.getElementById('sync-status');
+        const syncStatus = document.getElementById('summary-sync-status');
 
         if (!database) {
             syncStatus.textContent = "⚠️ Firebase is not connected.";
@@ -1211,33 +1234,47 @@
             });
     }
 
+    // Lắng nghe dữ liệu real-time và render đồng thời vào cả 2 bảng (Trang chủ & Tổng kết)
     function initRealtimeLeaderboard() {
-        const tbody = document.getElementById('history-tbody');
+        const homeTbody = document.getElementById('home-history-tbody');
+        const summaryTbody = document.getElementById('summary-history-tbody');
+        const homeSync = document.getElementById('home-sync-status');
+        const summarySync = document.getElementById('summary-sync-status');
+
         database.ref('leaderboard').orderByChild('timestamp').limitToLast(30).on('value', snapshot => {
-            tbody.innerHTML = '';
             const data = [];
             snapshot.forEach(child => {
                 data.push(child.val());
             });
 
             if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No records yet.</td></tr>`;
+                const emptyRow = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No records yet. Be the first to play!</td></tr>`;
+                if (homeTbody) homeTbody.innerHTML = emptyRow;
+                if (summaryTbody) summaryTbody.innerHTML = emptyRow;
+                if (homeSync) homeSync.textContent = "✓ Database ready";
                 return;
             }
 
-            data.reverse().forEach(rec => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><strong>${rec.name || 'Anonymous'}</strong></td>
-                    <td>${rec.time}</td>
-                    <td><strong>${rec.topic}</strong></td>
-                    <td>${rec.p1}</td>
-                    <td>${rec.p2}</td>
-                    <td>${rec.p3}</td>
-                    <td><strong style="color:#ff4757;">${rec.total}</strong></td>
+            data.reverse();
+            let rowsHtml = '';
+            data.forEach(rec => {
+                rowsHtml += `
+                    <tr>
+                        <td><strong>${rec.name || 'Anonymous'}</strong></td>
+                        <td>${rec.time}</td>
+                        <td><strong>${rec.topic}</strong></td>
+                        <td>${rec.p1}</td>
+                        <td>${rec.p2}</td>
+                        <td>${rec.p3}</td>
+                        <td><strong style="color:#ff4757;">${rec.total}</strong></td>
+                    </tr>
                 `;
-                tbody.appendChild(tr);
             });
+
+            if (homeTbody) homeTbody.innerHTML = rowsHtml;
+            if (summaryTbody) summaryTbody.innerHTML = rowsHtml;
+            if (homeSync) homeSync.textContent = "✓ Live leaderboard updated!";
+            if (summarySync) summarySync.textContent = "✓ Live leaderboard updated!";
         });
     }
 
