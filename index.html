@@ -90,40 +90,30 @@
             letter-spacing: 0.5px;
         }
 
-        /* Quiz Navigation Bar */
-        .quiz-nav-bar {
-            display: none;
+        /* Inline Navigation Links */
+        .quiz-inline-nav {
+            display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 10px 14px;
-            background: #fff9f0;
-            border: 1.5px solid #ffeaa7;
-            border-radius: 16px;
-            margin-bottom: 20px;
+            margin-bottom: 8px;
+            padding: 0 4px;
         }
 
-        .btn-nav-action {
-            padding: 8px 14px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            border-radius: 10px;
+        .link-nav-action {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: underline;
             cursor: pointer;
-            border: 1.5px solid #e4e7eb;
-            background: #ffffff;
-            color: var(--text-dark);
-            transition: all 0.2s ease;
+            transition: color 0.2s ease;
         }
 
-        .btn-nav-action:hover:not(:disabled) {
-            background: var(--soft-yellow);
-            border-color: #ffa502;
-            color: #d35400;
-        }
-
-        .btn-nav-action:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
+        .link-nav-action:hover {
+            color: #ff4757;
         }
 
         /* Modal Confirmation */
@@ -723,11 +713,6 @@
         </div>
     </header>
 
-    <div class="quiz-nav-bar" id="quiz-nav-bar">
-        <button type="button" class="btn-nav-action" id="btn-back-home">← Back to Home</button>
-        <button type="button" class="btn-nav-action" id="btn-back-prev">← Back to Previous Part</button>
-    </div>
-
     <div class="unit-screen" id="unit-screen">
         <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 600;">Enter your name to record your score:</p>
         <input type="text" class="student-name-input" id="student-name" placeholder="Your Name (e.g. Nam Nguyen)">
@@ -795,6 +780,10 @@
         <div id="t1-container"></div>
         <div class="step-result-banner" id="t1-banner"></div>
         <div class="btn-group">
+            <div class="quiz-inline-nav">
+                <button type="button" class="link-nav-action" onclick="handleBackHome()">← Back to Home</button>
+                <span></span>
+            </div>
             <div class="unfilled-warning" id="t1-warning">Please answer all questions before submitting</div>
             <button class="btn btn-primary" id="t1-submit-btn" onclick="gradeTask1()" disabled>Submit Part 1</button>
             <button class="btn btn-next" id="t1-next-btn" onclick="goToTask(2)">Next: Part 2 →</button>
@@ -809,6 +798,10 @@
         <div id="t2-container"></div>
         <div class="step-result-banner" id="t2-banner"></div>
         <div class="btn-group">
+            <div class="quiz-inline-nav">
+                <button type="button" class="link-nav-action" onclick="handleBackHome()">← Back to Home</button>
+                <button type="button" class="link-nav-action" onclick="goToTask(1)">← Back to Previous Part</button>
+            </div>
             <div class="unfilled-warning" id="t2-warning">Please answer all questions before submitting</div>
             <button class="btn btn-primary" id="t2-submit-btn" onclick="gradeTask2()" disabled>Submit Part 2</button>
             <button class="btn btn-next" id="t2-next-btn" onclick="goToTask(3)">Next: Part 3 →</button>
@@ -836,6 +829,10 @@
         </div>
         <div class="step-result-banner" id="t3-banner"></div>
         <div class="btn-group">
+            <div class="quiz-inline-nav">
+                <button type="button" class="link-nav-action" onclick="handleBackHome()">← Back to Home</button>
+                <button type="button" class="link-nav-action" onclick="goToTask(2)">← Back to Previous Part</button>
+            </div>
             <div class="unfilled-warning" id="t3-warning">Please fill in all blanks before submitting</div>
             <button class="btn btn-primary" id="t3-submit-btn" onclick="gradeTask3()" disabled>Submit Part 3</button>
         </div>
@@ -844,7 +841,7 @@
     <div class="final-summary" id="final-summary">
         <h2>🎉 SUMMARY OF RESULTS</h2>
         <p style="font-size: 0.95rem; color: var(--text-muted);" id="final-unit-name"></p>
-        
+
         <div class="score-row">
             <div class="score-pill">
                 <span>Part 1</span>
@@ -1322,7 +1319,7 @@
                 { root: "Apply", nouns: [{val:"application"}, {val:"applicant"}], verbs: [{val:"apply"}], adjs: [], advs: [] },
                 { root: "Depend", nouns: [{val:"dependence"}, {val:"independence"}], verbs: [{val:"depend"}], adjs: [{val:"dependent"}, {val:"independent"}], advs: [] },
                 { root: "Describe", nouns: [{val:"description"}], verbs: [{val:"describe"}], adjs: [], advs: [] },
-                { root: "Free", nouns: [{val:"freedom"}], verbs: [], adjs: [{val:"free"}], advs: [] },
+                { root: "Free", nouns: [{val:"freedom"}], verbs: [{val:"free"}], adjs: [{val:"free"}], advs: [] },
                 { root: "Generate", nouns: [{val:"generation"}, {val:"generator"}], verbs: [{val:"generate"}], adjs: [], advs: [] },
                 { root: "History", nouns: [{val:"history"}, {val:"historian"}], verbs: [], adjs: [{val:"historic"}, {val:"historical"}], advs: [] },
                 { root: "Inform", nouns: [{val:"information"}, {val:"informant"}], verbs: [{val:"inform"}], adjs: [{val:"informative"}], advs: [] },
@@ -1347,9 +1344,6 @@
     let isTestInProgress = false;
 
     // Các phần tử điều hướng và Modal
-    const quizNavBar = document.getElementById('quiz-nav-bar');
-    const btnBackHome = document.getElementById('btn-back-home');
-    const btnBackPrev = document.getElementById('btn-back-prev');
     const confirmModal = document.getElementById('confirmModal');
     const btnCancelExit = document.getElementById('btnCancelExit');
     const btnConfirmExit = document.getElementById('btnConfirmExit');
@@ -1363,14 +1357,13 @@
         return str.trim().toLowerCase().replace(/[\s\-_/()]+/g, '');
     }
 
-    // Thiết lập sự kiện điều hướng
-    btnBackHome.addEventListener('click', () => {
+    function handleBackHome() {
         if (isTestInProgress) {
             confirmModal.style.display = 'flex';
         } else {
             returnToUnitSelect();
         }
-    });
+    }
 
     btnCancelExit.addEventListener('click', () => {
         confirmModal.style.display = 'none';
@@ -1380,16 +1373,6 @@
         confirmModal.style.display = 'none';
         returnToUnitSelect();
     });
-
-    btnBackPrev.addEventListener('click', () => {
-        if (currentStep > 1) {
-            goToTask(currentStep - 1);
-        }
-    });
-
-    function updateNavActionButtons() {
-        btnBackPrev.disabled = (currentStep <= 1);
-    }
 
     function startUnit(unitName) {
         const nameInput = document.getElementById('student-name').value.trim();
@@ -1411,7 +1394,6 @@
         isTestInProgress = true;
         document.getElementById('unit-screen').style.display = 'none';
         document.getElementById('step-nav').style.display = 'flex';
-        quizNavBar.style.display = 'flex';
         initQuiz();
     }
 
@@ -1419,7 +1401,6 @@
         isTestInProgress = false;
         document.getElementById('final-summary').style.display = 'none';
         document.getElementById('step-nav').style.display = 'none';
-        quizNavBar.style.display = 'none';
         document.querySelectorAll('.task-card').forEach(c => c.classList.remove('active'));
         document.getElementById('unit-screen').style.display = 'block';
     }
@@ -1843,7 +1824,6 @@
             else item.classList.remove('active');
         });
 
-        updateNavActionButtons();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 </script>
